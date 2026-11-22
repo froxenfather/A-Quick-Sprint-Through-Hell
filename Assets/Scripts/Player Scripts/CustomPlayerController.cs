@@ -680,7 +680,7 @@ public class CustomPlayerController : MonoBehaviour
         
         if (mouse == null) return;
 
-        if (mouse.forwardButton.wasPressedThisFrame)
+        if (mouse.forwardButton.wasPressedThisFrame || mouse.leftButton.wasPressedThisFrame)
             dashQueued = true;
 
         // Ctrl and C do the same thing as the mouse's back button

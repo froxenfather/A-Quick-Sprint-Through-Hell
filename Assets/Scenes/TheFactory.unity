@@ -264,8 +264,8 @@ MonoBehaviour:
   aiEnabled: 1
   catchUpDistance: 150
   closeDistance: 60
-  normalSpeed: 25
-  closeSpeed: 20
+  normalSpeed: 15
+  closeSpeed: 10
   catchUpGrowth: 1
   maxCatchUpSpeed: 80
   acceleration: 20
@@ -279,7 +279,7 @@ MonoBehaviour:
   enragedStepSeconds: 0.1
   redFadeSeconds: 1
   rageIntensity: 1
-  redStartPercent: 10
+  redStartPercent: 0
   redPerParryPercent: 10
   lookSlowdownPercent: 10
   lookSlowdownDegrees: 30
@@ -300,7 +300,7 @@ MonoBehaviour:
   parrySound: {fileID: 8300000, guid: 529459a2f2eeb994885da74c511dd6d7, type: 3}
   parryVolume: 1
   testEnrageOnSpawn: 0
-  testAlwaysParried: 1
+  testAlwaysParried: 0
   debugStartDistanceBelow: 100
   currentSpeed: 0
   distanceToPlayer: 0
@@ -874,7 +874,7 @@ MonoBehaviour:
     weight: 1
     roomsCounted: 1
   - room: {fileID: 6380444923456330828, guid: 84e561ee72fad554fb273a04e1192b5b, type: 3}
-    weight: 10
+    weight: 1
     roomsCounted: 1
   - room: {fileID: 6393994183003314920, guid: 5ad8a238f2e511746b7350b9aae1cbf6, type: 3}
     weight: 1
@@ -939,6 +939,9 @@ MonoBehaviour:
   - room: {fileID: 651678494850511012, guid: 6b516bb02b53af44e8f5c0d309b3c29c, type: 3}
     weight: 1
     roomsCounted: 1
+  - room: {fileID: 2226304927621223234, guid: 908f78f595d48b34b8d12f2ce06c83da, type: 3}
+    weight: 1
+    roomsCounted: 1
   turnRooms:
   - room: {fileID: 8568710699704201034, guid: 20e7de4d79338f04b8b0ba5e42ee4f1f, type: 3}
     weight: 1
@@ -979,7 +982,7 @@ MonoBehaviour:
   sealThickness: 1
   sealRoomsBehind: 1
   sealDistance: 2
-  debugMode: 1
+  debugMode: 0
   debugTimerSeconds: 5
   drawFootprints: 0
   showGateGizmos: 0

@@ -1589,6 +1589,7 @@ GameObject:
   - component: {fileID: 8701321896886661651}
   - component: {fileID: 8484552160502087128}
   - component: {fileID: 6214227962146324182}
+  - component: {fileID: 4186533141447513994}
   m_Layer: 0
   m_Name: Left Wall
   m_TagString: Untagged
@@ -1823,7 +1824,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 19581
+  m_VersionIndex: 19585
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -1877,7 +1878,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: dd4914f7aad9e5a48ad53d1b580e1233, type: 2}
+  - {fileID: 2100000, guid: 77307a10e728dad46a0234ebb7be88b9, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1931,6 +1932,22 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
+--- !u!114 &4186533141447513994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1728253711270654186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c43b00edda07415428c5fe1075686478, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpeedCapSurface
+  type: 0
+  maxSpeed: 5
+  bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &1795096114169259115
 GameObject:
   m_ObjectHideFlags: 0
@@ -1945,6 +1962,7 @@ GameObject:
   - component: {fileID: 4322158039100555348}
   - component: {fileID: 2447965386792629318}
   - component: {fileID: 5061155947728719031}
+  - component: {fileID: 3884024652551749458}
   m_Layer: 0
   m_Name: Right Wall (2)
   m_TagString: Untagged
@@ -2179,7 +2197,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 20539
+  m_VersionIndex: 20543
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -2233,7 +2251,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 9dd98d96b17ac804a93718596153719f, type: 2}
+  - {fileID: 2100000, guid: 77307a10e728dad46a0234ebb7be88b9, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2287,6 +2305,22 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
+--- !u!114 &3884024652551749458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1795096114169259115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c43b00edda07415428c5fe1075686478, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpeedCapSurface
+  type: 0
+  maxSpeed: 5
+  bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &1830222535598717098
 GameObject:
   m_ObjectHideFlags: 0
@@ -3059,7 +3093,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 22456
+  m_VersionIndex: 22464
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -3113,7 +3147,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: dd4914f7aad9e5a48ad53d1b580e1233, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

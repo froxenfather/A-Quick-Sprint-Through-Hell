@@ -6626,7 +6626,9 @@ MonoBehaviour:
   tollMinVolume: 0.05
   tollHearingRange: 120
   tollEnragedHearingRange: 600
+  tollEnragedMaxVolume: 1
   tollManicHearingRange: 10000
+  tollManicMaxVolume: 1
 --- !u!114 &1599291656
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6695,8 +6697,8 @@ MonoBehaviour:
   enragedStepSeconds: 0.1
   redFadeSeconds: 1
   rageIntensity: 1
-  redGrowsOverTime: 1
-  redFullSeconds: 160
+  redStartPercent: 10
+  redPerParryPercent: 10
   lookSlowdownPercent: 10
   lookSlowdownDegrees: 30
   lookAwaySpeedupPercent: 10
@@ -6717,6 +6719,7 @@ MonoBehaviour:
   parryVolume: 1
   testEnrageOnSpawn: 0
   testAlwaysParried: 0
+  debugStartDistanceBelow: 100
   currentSpeed: 0
   distanceToPlayer: 0
 --- !u!135 &1599291658
@@ -6774,7 +6777,7 @@ Transform:
   m_GameObject: {fileID: 1599291653}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 33.951134, y: -5403, z: -48.500122}
+  m_LocalPosition: {x: -368.5, y: 0, z: -345}
   m_LocalScale: {x: 0.79, y: 0.79, z: 0.79}
   m_ConstrainProportionsScale: 1
   m_Children:

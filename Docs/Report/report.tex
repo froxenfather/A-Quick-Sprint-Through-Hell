@@ -1,0 +1,606 @@
+% =====================================================================
+%  A Quick Sprint Through Hell -- Independent Study Final Report
+%  Compile with pdfLaTeX (Overleaf default). No external files needed.
+% =====================================================================
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.85in,columnsep=0.28in]{geometry}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{balance}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- LINE SPACING: change to 2 for double spacing ----------
+\setstretch{1.15}
+
+% ---------- EDITING NOTES: red notes to yourself ----------
+% To hide every note before submitting, use the second definition.
+\newcommand{\editnote}[1]{\textcolor{red}{\textbf{[Note: #1]}}}
+%\renewcommand{\editnote}[1]{}
+
+% ---------- screenshot placeholder ----------
+% Replace a use of this with \includegraphics[width=\linewidth]{file}
+\newcommand{\shot}[1]{%
+  \fbox{\parbox[c][3.4cm][c]{0.94\linewidth}{\centering\small\textit{Screenshot: #1}}}}
+
+\lstset{
+  language=[Sharp]C,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!40!black}\itshape,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  captionpos=b
+}
+
+\setlist{nosep,leftmargin=*}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{\textbf{A Quick Sprint Through Hell}\\[4pt]
+\large From a Movement Experiment to a Procedurally Generated Game}
+\author{Ryan Freese\\
+\small Independent Study: Physics-Based First-Person Movement and Parkour in Unity\\
+\small Instructor: [Professor Name]}
+\date{Fall 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report documents the development of \emph{A Quick Sprint Through Hell}, a first-person momentum platformer built in Unity. The independent study began with a narrow goal: learn the engine and build a movement system. After a Rigidbody-based controller proved too difficult to shape, I rewrote movement as a custom kinematic controller that handles its own collision, slopes, sliding, wall interaction and dashing. With the movement engine finished ahead of schedule, the project grew into a complete game: a generator that chains hand-built rooms into an endless run, a pursuing antagonist named Conseraph, and the art, audio and narrative around them. The first part of this report tells that story. The second part explains the mathematics and design of the movement engine, the room generator and Conseraph.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}
+This project started as an attempt, and a plan, to make movement. I wanted to learn Unity and to build a first-person controller that felt good to use. Nothing beyond that was a promise.
+
+The project then changed direction twice. The first change came around Week~4, when I concluded that Unity's Rigidbody physics was the wrong foundation for the feel I wanted, and began writing my own controller. The second came around Week~8, when the movement system was complete and a large part of the semester remained. Rather than pad out the remaining weeks, I pivoted to procedural room generation. That decision led to what exists today: a full game with a generator, an antagonist, a tutorial, music, original art and a story. I had no plans to make a game when I started.
+
+\editnote{Your daily reports mark ``Movement Engine Finished'' on 10/13--10/14 (about Week 7), while the syllabus says Week 8. Pick the week numbers you want and use them consistently (here, in Section 3, and in Section 3.5).}
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\linewidth}{lY}
+\toprule
+\textbf{Date (2026)} & \textbf{Milestone} \\
+\midrule
+Sep 1--4 & Unity setup, tutorials, first scene, first camera controls \\
+Sep 8--15 & Jumping, launch pad, moving platform, doors \\
+Sep 16--21 & A week of physics and vector experiments \\
+Sep 22--28 & Custom kinematic controller: acceleration, friction, ramps \\
+Sep 29--Oct 1 & Sliding \\
+Oct 2--13 & Wall jumping and wall running \\
+Oct 14 & Pivot from parkour simulator to full game \\
+Oct 20--23 & ProBuilder, then Chisel, and a bug fix contributed to Chisel \\
+Oct 24--26 & Gates and the first room-stitching prototype \\
+Nov 1--9 & Dash, many new rooms, turns, generator overhaul \\
+Nov 10--16 & Conseraph drawn, animated, and made to chase and kill \\
+Nov 17--21 & Tutorial, safe rooms, parry, enrage and ``mania'' \\
+Nov 21 onward & Large code refactor; time-trial and main-game modes \\
+\bottomrule
+\end{tabularx}
+\caption{Project timeline, reconstructed from the daily reports and the Git history.}
+\end{table}
+
+% =====================================================================
+\section{Humble Beginnings}
+\subsection{Learning Unity}
+The first week was about the editor itself: the Scene and Game views, the Hierarchy, the Inspector, and the idea that everything in a scene is a \emph{GameObject} whose behaviour comes from the \emph{components} attached to it. I followed Unity's introductory material, created a box that fell under gravity, and built a small game from pre-made assets, including a very complicated and smooth robot. My next step was a physics-driven cube and a basketball.
+
+\emph{Prefabs} were one of the first ideas that paid off later. A prefab is a saved, reusable object: edit the prefab and every copy of it changes. I experimented with how prefabs interact with one another and with the scene. At the time this was a convenience; months later it became the foundation of the whole level generator.
+
+\subsection{My First Scripts}
+My first meaningful script attached a camera to a character that could be moved with WASD and made to jump. It was rigid in every sense: it used a Rigidbody and simply pushed the body around. It was also the first time the physics engine did something I did not ask for. A commit message from that week reads, ``I can jump!!! (this took 3 hours man).''
+
+Once I could move, I built things to move around on:
+\begin{itemize}
+  \item a physics basketball;
+  \item a \textbf{launch pad} that sets the player's velocity on contact;
+  \item a \textbf{moving platform} that the player could ride, which required a significant refactor so the player would ``stick'' to it;
+  \item \textbf{doors} powered by a \textbf{pressure plate};
+  \item stairs and a growing patch of test terrain.
+\end{itemize}
+
+The doors introduced an idea from software design that I still use. Instead of the plate knowing about doors, it knows only about an interface, \texttt{IPowered}, with two methods:
+\begin{lstlisting}
+public interface IPowered
+{
+    void SwitchOn();
+    void SwitchOff();
+}
+\end{lstlisting}
+Any object that implements the interface can be powered by any plate.
+
+\begin{figure}[t]
+\centering
+\shot{early test scene with launch pad, door and platform}
+\caption{The early playground.}
+\end{figure}
+
+\subsection{A Smoother Rigidbody Controller}
+By the second week I had overhauled air control and then ground movement. I liked how movement in the air eased toward the direction I was holding, and I applied the same idea on the ground in place of setting velocity instantly. The result was much smoother than my first WASD script, but it still felt choppy.
+
+The biggest takeaway from this period was simple: \textbf{the physics engine was going to keep fighting me.} A Rigidbody wants to behave like a physical object. A fast, expressive platforming character often should not. Friction, collision response and slopes were decided for me, and every adjustment meant working around the engine instead of with it.
+
+% =====================================================================
+\section{Rewriting Physics}
+\subsection{A Week of Experiments}
+Before replacing anything, I dedicated a full week to experiments, using Claude as a \emph{teacher} to learn how to raycast, how to apply forces and drag myself, and how to approach the deceptively hard problem of sliding down a hill. I built about twenty small experiments covering force against impulse, velocity and magnitude, vector normalisation, dot and cross products, raycasts and sphere casts, surface normals, vector projection, surface-relative movement, gravity, drag, manual ground collision and manual ramp momentum redirection.
+
+Four ideas carried the rest of the project.
+
+\paragraph{Velocity from first principles.} Velocity is a vector that I own. Each physics step I change it by acceleration and then move by it:
+\begin{equation}
+\mathbf{v}_{t+1} = \mathbf{v}_t + \mathbf{a}\,\Delta t, \qquad
+\mathbf{x}_{t+1} = \mathbf{x}_t + \mathbf{v}_{t+1}\,\Delta t .
+\end{equation}
+
+\paragraph{Normals and projection.} A surface normal $\hat{\mathbf{n}}$ is the unit vector pointing out of a surface. Removing the component of a vector along the normal leaves the part that lies in the surface:
+\begin{equation}
+\mathbf{v}_{\parallel} = \mathbf{v} - (\mathbf{v}\cdot\hat{\mathbf{n}})\,\hat{\mathbf{n}} .
+\label{eq:project}
+\end{equation}
+
+\paragraph{Reflection.} Flipping the normal component instead of removing it gives a mirror bounce, $\mathbf{r} = \mathbf{v} - 2(\mathbf{v}\cdot\hat{\mathbf{n}})\hat{\mathbf{n}}$.
+
+\paragraph{Tangential acceleration.} On a slope of angle $\theta$ only part of gravity pulls the player along the surface:
+\begin{equation}
+a_{\text{tangent}} = g\sin\theta .
+\label{eq:slope}
+\end{equation}
+
+\subsection{Leaving the Rigidbody Behind}
+On September~24 I committed what I described at the time as ``easily the hardest and largest commit I will do this project'': the migration from a Rigidbody controller to my own. The Rigidbody that remains is \emph{kinematic}. It exists so that triggers and other objects can detect the player, but it does not move the player. Detection, response, sliding along surfaces, stepping up ledges and staying grounded are all computed by my code.
+
+\subsection{Building It, Feature by Feature}
+The following weeks turned the experiments into an engine. Each stretch brought a new feature and a new bug to fight: slope handling, then the air-speed rules, then sliding (a commit titled ``SLIDING WORKS!!!!!'' was followed the same day by ``Slide Bug Persists\ldots''), then coyote time, wall jumping and wall running, with curved surfaces causing trouble throughout. The controller grew from a script of roughly 200 lines to more than 2{,}500 lines.
+
+I was constantly pulling my hair out. Without AI-assisted debugging I fear I would have been dead in the water.
+
+\editnote{Your outline says ``over 3k'' lines and ``six weeks.'' The controller file is 2,554 lines today (about 1,250 of them code), and the custom-controller work in your reports spans about Sep 22--Oct 13 (roughly three to four weeks) before the pivot. Adjust to whatever you can defend.}
+
+\subsection{Debugging Habits}
+Movement bugs are hard to see, because the problem usually exists for one physics step. Two habits mattered. First, the controller draws debug rays and an on-screen readout of speed and state. Second, each mechanic was written up in its own note with the order in which it runs, the formulas and the reasoning, so that a fix to one mechanic could be checked against the others.
+
+\subsection{The Finished Engine}
+By the end of this phase I had a complete controller and was enjoying simply running around in my lobby: walking, sprinting, jumping, air control, slopes, crouching, sliding, slide jumps, wall jumps, wall runs, coyote time, platforms and launch pads. The syllabus scheduled that work through Week~12. I had walls to run on, about eight weeks remaining, and I was feeling \emph{really} ambitious. So I pivoted to a full game.
+
+% =====================================================================
+\section{Beginning Ideas: Chaining Rooms}
+\subsection{The Concept}
+The idea was a chain that attaches rooms to one another at an entrance and an exit, so the player runs through an ``infinite generation'' of space. The theme drew on \emph{A Short Stay in Hell} by Steven L.~Peck~\cite{peck}, which became the seed of the title. \editnote{Confirm this is the inspiration you mean, and say a sentence about why.}
+
+The preliminary idea was good. The problem was tools: Unity's built-in modelling tools were not up to authoring dozens of rooms.
+
+\subsection{Learning to Build}
+I took another week of videos and practice to learn ProBuilder and how rooms could be stitched together properly. I wrote the \emph{gates}, and in doing so defined what a ``room'' is: a prefab with exactly one entry gate and one exit gate. I then set up a preliminary \emph{room chain}. At the start it was very simple and only attached entrances to exits using a single room.
+
+\subsection{A Detour Through Open Source}
+Unhappy with ProBuilder's workflow, I tried Chisel~\cite{chisel}, a newer level-building tool still in active development. In Unity~6, a Chisel model lost its mesh and collider upon entering Play mode and did not return. Rather than working around it, I read Chisel's source and traced two causes:
+\begin{enumerate}
+  \item a reset routine enumerated a set of generator pools while disposing each pool, which removed it from that same set. This threw an exception, and the pools were never registered again;
+  \item a lookup structure was cleared after its native memory had been replaced with an uncreated instance.
+\end{enumerate}
+The fix iterated over a copy of the set, re-registered each pool, and cleared the native maps only if they existed. I submitted the change for review and on October~23 it was accepted. It was my first professional pull request accepted into a community project. \editnote{Add the pull request link or number here.}
+
+The celebration was short. I found that Chisel could not compile its geometry while the game was running, which a runtime generator cannot live with, so I returned to ProBuilder.
+
+\subsection{Rooms, Quickly}
+Back in ProBuilder I began making rooms rapidly from scratch. The first included \emph{Lava}, \emph{Injector}, \emph{Stairs} and \emph{Pipeslide}, followed by \emph{Spillway}, \emph{Walls}, \emph{Catastrophe}, \emph{Meltdown} and a set of turn rooms. A dash was added once the larger rooms showed that the player needed a way to correct their trajectory. A ``void glass'' material was introduced to hide rooms that had not yet been reached, and a nebula shader gave the world its sky.
+
+\begin{figure}[t]
+\centering
+\shot{two or three of the first rooms}
+\caption{Early hand-built rooms.}
+\end{figure}
+
+% =====================================================================
+\section{Chasing the Dream: Conseraph}
+Conseraph came to me in a dream: the thing my game was missing. I had a movement system and an endless factory, but running had no meaning. Conseraph was the missing piece: pressure, a heartbeat, a fear and a motive that gives the player a purpose. Why was the player running, after all? He was running from \emph{him}.
+
+\subsection{Making the Demon}
+I learned to draw vector art and began making my own textures and sprites. On November~10 I sketched Conseraph, and by November~11 he was drawn and animated, with no behaviour yet, ``and he is AWFUL scary.'' He is built from layered two-dimensional pieces (a halo, a ring, a face and a mouth) that turn to face the player inside the three-dimensional world. The next day he could chase, and soon after, he could kill.
+
+\begin{figure}[t]
+\centering
+\shot{Conseraph}
+\caption{Conseraph.}
+\end{figure}
+
+\subsection{The Lore}
+Giving him life is where the story of the game began: \textbf{the whole game is a lie.} Literally. The game is about running from your own self, and I plan to pursue that idea as far as I can.
+
+\editnote{This is the place for a full paragraph or two of lore, in your own words.}
+
+% =====================================================================
+\section{The Finishing Weeks}
+The last stretch turned systems into a game.
+\begin{itemize}
+  \item \textbf{Animation.} Character animation, and hand-drawn death sequences.
+  \item \textbf{Flow.} A lobby with a portal into the factory, transitions between the two, a new introduction, and a death screen that reports run statistics.
+  \item \textbf{Audio and time.} Music, a bell toll that rises as Conseraph nears, and a countdown timer drawn as a clock.
+  \item \textbf{Teaching.} A tutorial with on-screen prompts, which can be activated from inside the game, and \emph{safe rooms} that pause the hunt.
+  \item \textbf{Variety.} Turn rooms, and more rooms using hazards, pipes, crushers and lava.
+  \item \textbf{Depth.} A parry, an enraged phase when the timer expires, a final ``mania'' phase, and several different death messages that depend on how the player died.
+  \item \textbf{The clay-baking system} for authoring rooms, explained in Section~\ref{sec:rooms}.
+\end{itemize}
+
+\subsection{Paying Down Debt}
+Features had accumulated as many small, single-purpose scripts. In a late refactor I consolidated them: shared helpers for overlay text and audio, one script for all music, merged components for the camera, the player's visuals and Conseraph's warnings and sounds, and a single place for every death message. The number of runtime scripts fell from 53 to 45, and the changes were checked by compiling the project and verifying that saved settings still mapped to a field.
+
+\subsection{Two Modes}
+The existing run became a \emph{time-trial} mode. A second, \emph{main-game} mode was then started: the player begins in a safe room, must clear 30 rooms to reach the next one, then 35, then 40, and so on. Upgrades offered in those safe rooms, and special behaviour late in a run, are planned work.
+
+% =====================================================================
+\section{Use of AI Tools}
+AI tools were part of this project, and their role changed over time. Early on I used Claude as a tutor, for the physics experiments described above, and as a debugging partner, for example for the coyote-time bug. Later I used Claude Code as a development assistant that implemented features from my descriptions, refactored scripts, wrote technical notes and tested the generator's logic. The design decisions, the art, the rooms and the direction of the game are mine.
+\editnote{Check this against your course's AI policy and make it exactly accurate. It also helped draft this report.}
+
+% =====================================================================
+\section{Technical Report I: The Movement Engine}
+\label{sec:movement}
+All values below are those saved in the time-trial scene at the time of writing. Units are metres and seconds.
+
+\subsection{Architecture and Frame Order}
+Input is read once per rendered frame. Button presses (jump, slide, dash) are stored as flags so that a press lasting one frame cannot fall between two physics steps. All movement runs in a fixed step of $\Delta t = 0.02$\,s (50~Hz), in this order:
+\begin{enumerate}
+  \item inherit motion from the platform underfoot, and push out of any overlap;
+  \item convert to platform-relative velocity;
+  \item decide slide or crouch, recharge and perform dashes;
+  \item jump (ground, coyote or wall), then update the wall run;
+  \item run exactly one movement model;
+  \item apply hazard surfaces;
+  \item collide and slide;
+  \item re-measure the world: ground, slope, walls, contacts.
+\end{enumerate}
+The pattern is: \emph{edit velocity, move once, measure}. Whatever is measured at the end of one step is used at the start of the next.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,align=center,font=\scriptsize,minimum width=5.6cm,minimum height=0.55cm},
+  >={Stealth},node distance=0.28cm]
+\node[box] (a) {Platform carry and push-out};
+\node[box,below=of a] (b) {Slide / dash / jump / wall run};
+\node[box,below=of b] (c) {One movement model};
+\node[box,below=of c] (d) {Hazards, then collide-and-slide};
+\node[box,below=of d] (e) {Ground, wall and contact detection};
+\draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d); \draw[->] (d)--(e);
+\draw[->] (e.east) -- ++(0.45,0) |- (a.east);
+\end{tikzpicture}
+\caption{One physics step of the controller.}
+\end{figure}
+
+The movement model is chosen by state: wall running overrides everything; otherwise sliding uses a ground or air slide, being grounded uses walking or crouching, and anything else uses air movement.
+
+\subsection{Collision: Collide and Slide}
+The player is a capsule. Instead of letting the engine resolve overlaps, the controller \emph{sweeps} the capsule along the intended displacement $\mathbf{d} = \mathbf{v}\,\Delta t$. If nothing is hit, it moves the full distance. If something is hit, it moves up to the surface while keeping a small skin gap $s = 0.03$, then redirects what is left. This repeats up to four times per step to handle corners.
+
+Approaching a surface at a shallow angle needs a larger margin, so the distance held back is
+\begin{equation}
+b = \min\!\left(\frac{s}{\max(0.05,\,-\hat{\mathbf{d}}\cdot\hat{\mathbf{n}})},\;4s\right).
+\end{equation}
+The remaining motion and the velocity are then projected onto the surface with Equation~\eqref{eq:project}.
+
+\paragraph{Creases.} If sliding along a second surface would push back into the first, the player is wedged between two planes and may only move along their line of intersection,
+\begin{equation}
+\hat{\mathbf{c}} = \frac{\mathbf{n}_1\times\mathbf{n}_2}{\lVert\mathbf{n}_1\times\mathbf{n}_2\rVert},\qquad
+\mathbf{v}' = (\mathbf{v}\cdot\hat{\mathbf{c}})\,\hat{\mathbf{c}} .
+\end{equation}
+
+\paragraph{Walkable surfaces.} A surface is walkable if its slope is under $60^\circ$, equivalently $n_y > \cos 60^\circ = 0.5$. Steeper upward-facing surfaces may not push the player upward.
+
+\paragraph{Stepping up.} When a low obstacle blocks the way, the controller tries three sweeps: up by at most 0.4, forward, then down. The step is accepted only if it lands on walkable ground and the height gained is no more than 0.4.
+
+\paragraph{Staying grounded.} While walking downhill, a short downward probe (up to 0.3 extra) snaps the player to the ground so they do not hop off every crest. If the previous slope was at least $20^\circ$ and the velocity points upward, the snap is skipped and the player launches off the ramp.
+
+\subsection{Walking and Sprinting}
+The input is normalised so diagonals are not $\sqrt2$ times faster. The desired direction is projected onto the ground plane, and velocity moves toward a target by at most a fixed amount per step:
+\begin{equation}
+\mathbf{v}' = \mathrm{MoveTowards}\big(\mathbf{v},\; u\,\hat{\mathbf{w}},\; r\,\Delta t\big).
+\end{equation}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Walk / sprint / crouch speed $u$ & 12 / 25 / 5 \\
+Ground acceleration & 100 \\
+Over-speed deceleration & 30 \\
+Friction (no input) & 200 \\
+Landing grace & 0.04 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Examples.} Reaching sprint takes $25/100 = 0.25$\,s; stopping from sprint takes $25/200 = 0.125$\,s. Landing at 40 while holding sprint bleeds to 25 in $(40-25)/30 = 0.5$\,s. The separate over-speed rate exists so that landing fast does not feel like hitting a wall. For 0.04\,s after landing, friction is skipped, which preserves momentum between chained jumps.
+
+\subsection{Jumping and Air Movement}
+A jump \emph{assigns} vertical velocity, $v_y = 25$, so its height never depends on how fast the player was falling. With $g = 60$:
+\begin{equation}
+h = \frac{v_y^2}{2g} = \frac{625}{120} \approx 5.2, \quad
+t_{\text{air}} = \frac{2v_y}{g} \approx 0.83\ \text{s (flat ground)}.
+\end{equation}
+Air movement has three layers:
+\begin{enumerate}
+  \item \textbf{Air control:} $\mathbf{v}_{xz} \mathrel{+}= \hat{\mathbf{w}}\cdot 50\,\Delta t$, one unit of steering per step.
+  \item \textbf{Takeoff cap:} horizontal speed may not exceed the larger of its previous value and the speed at takeoff. Air control can turn and brake the player but can never create speed.
+  \item \textbf{Soft maximum:} speed above 20 bleeds off at 15 per second rather than being clamped.
+\end{enumerate}
+Gravity is applied last and is never clamped. The takeoff cap was chosen specifically to prevent the classic exploit of gaining unlimited speed by strafing while turning.
+
+\textbf{Example.} Leaving the ground at 25, the excess over 20 disappears in $5/15 \approx 0.33$\,s.
+
+\subsection{Coyote Time}
+A player who has just walked off a ledge may still jump for 0.3\,s (15 physics steps). Leaving the ground on purpose (a jump, a launch or a teleport) closes the window immediately, so it cannot be used as a second jump.
+
+\subsection{Sliding}
+A slide starts if the player is moving at least 15 (or is airborne). Entering below 26 grants $+3$. On the ground, each step:
+\begin{align}
+\mathbf{v} &\leftarrow \mathrm{Project}(\mathbf{v},\hat{\mathbf{n}}),\\
+\mathbf{v} &\leftarrow \text{steer (direction only, never adds speed)},\\
+\mathbf{v} &\leftarrow \mathbf{v} + \hat{\mathbf{s}}\, g\sin\theta\; k\,\Delta t,\\
+\mathbf{v} &\leftarrow \mathrm{MoveTowards}(\mathbf{v}, \mathbf{0}, 4\,\Delta t),
+\end{align}
+where $\hat{\mathbf{s}}$ is the downhill direction, $k = 1$ downhill and $k = 0.8$ uphill.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth},scale=1.0]
+\draw[thick] (0,0) -- (5,0) -- (0,2.4) -- cycle;
+\coordinate (p) at (2.2,1.344);
+\fill (p) circle (2.5pt);
+\draw[->,thick] (p) -- ++(0,-1.25) node[below,font=\scriptsize] {$\mathbf{g}$};
+\draw[->,thick,blue] (p) -- ++(0.95,-0.456) node[above right,font=\scriptsize] {$g\sin\theta$};
+\draw[->,thick,red] (p) -- ++(0.43,0.9) node[above,font=\scriptsize] {$\hat{\mathbf{n}}$};
+\node[font=\scriptsize] at (4.05,0.18) {$\theta$};
+\end{tikzpicture}
+\caption{On a slope, the normal absorbs part of gravity and only $g\sin\theta$ accelerates the player along the surface.}
+\end{figure}
+
+\textbf{Example.} On a $30^\circ$ ramp, $g\sin\theta = 30$: the player gains 30 per second downhill (minus friction) and loses $0.8\times30 = 24$ per second uphill (plus friction). The uphill factor is deliberately below 1 so momentum can carry the player over a lip.
+
+\paragraph{Why the uphill factor matters.} In a valley of two facing ramps with $a = g\sin\theta$, friction $f$ and uphill factor $k$, the speed at the bottom changes each half cycle according to
+\begin{equation}
+v_{\text{next}}^2 = v^2\,\frac{a-f}{k\,a + f}.
+\end{equation}
+Speed decays if $k > 1 - 2f/a$. At $30^\circ$ the ratio of squared speeds is $26/28$, so it decays. \editnote{With the current gravity of 60, the threshold at $60^\circ$ is about 0.85, above the current factor of 0.8, so two very steep facing ramps could in theory build speed. The older note proving 0.8 was safe used gravity 40. Fix the value or mention this as a known limitation.}
+
+\paragraph{Keeping speed through ramps.} A plain projection onto a ramp loses speed (about 23\% at $40^\circ$). While sliding, the controller instead redirects the velocity and keeps its magnitude. When landing from the air, only part of the extra speed is kept:
+\begin{equation}
+e' = \min(0.3\,e,\;100),\qquad e = |\mathbf{v}| - |\mathbf{v}_{\parallel}| .
+\end{equation}
+\textbf{Example.} Landing on flat ground at 20 forward and 40 downward: $|\mathbf{v}| \approx 44.7$, $|\mathbf{v}_\parallel| = 20$, so the player leaves with $20 + 0.3(24.7) \approx 27.4$.
+
+\paragraph{Slide jump and low ceilings.} Jumping within 0.5\,s of starting a slide adds 8 forward. In the air, a held slide doubles gravity. The hitbox shrinks to a height of 1.2 while sliding or crouching, and the player stands only when a full-height capsule would fit, which allows sliding under low gaps.
+
+\subsection{Wall Detection and Wall Jumping}
+Collision sweeps only look where the player is going, and wall jumps happen while moving \emph{along} walls. So, when airborne, the controller casts the capsule in 8 horizontal directions and keeps the closest hit with $|n_y| \le 0.25$. The wall's tangent is
+\begin{equation}
+\hat{\mathbf{t}} = \frac{\hat{\mathbf{y}}\times\hat{\mathbf{n}}}{\lVert\hat{\mathbf{y}}\times\hat{\mathbf{n}}\rVert},
+\end{equation}
+which works for a wall at any angle. A wall jump sets
+\begin{equation}
+v_y = \sqrt{2 g h} = \sqrt{2\cdot 60\cdot 8} \approx 31,
+\end{equation}
+adds 25 away from the wall, and, if the player is looking within $45^\circ$ of the wall's direction, adds 5 along it. In a corner the push uses the normalised sum of the wall normals, which points out of the corner. The current settings allow a jump off any touched wall.
+
+\subsection{Wall Slip and Wall Running}
+Touching a wall in the air reduces gravity to $0.7g = 42$. A \emph{wall run} additionally requires holding sprint, a flat speed of at least 10, looking along the wall, and not moving away from it. While it lasts, vertical velocity is zero and horizontal momentum is untouched. It has a budget of 1.5\,s, refilled by landing or wall jumping.
+
+\textbf{Example.} At 25, one wall run covers $25\times1.5 = 37.5$.
+
+\subsection{Dash}
+The player stores up to 3 dashes, one returning every 5\,s. A dash rotates the horizontal velocity toward the look direction by a fraction of the signed angle between them (currently 100\%), and sets the speed to
+\begin{equation}
+v' = \max\big(v + 5,\; v_{\min}\big),\quad v_{\min} = \begin{cases}35 & \text{sprinting}\\ 20 & \text{otherwise.}\end{cases}
+\end{equation}
+Vertical velocity is zeroed and gravity is suspended for 0.25\,s. Rotating the velocity, rather than blending two vectors, keeps its length: blending opposite vectors would produce zero.
+
+\textbf{Examples.} Sprinting at 30 gives $\max(35,35) = 35$. Walking at 12 gives $\max(17,20) = 20$.
+
+\subsection{Moving Platforms, Launch Pads and Hazards}
+The player stores their position in the platform's local coordinates, $\mathbf{p}_{\ell} = T^{-1}\mathbf{p}$. On the next step the platform's new transform gives $\mathbf{p}' = T'\mathbf{p}_{\ell}$; the difference is the carry, which handles translation and rotation with one formula. All other movement is computed relative to the platform and its velocity is added back afterwards. If a platform loses upward speed faster than gravity can pull the player down, the player is launched. A launch pad replaces the player's velocity with $\mathbf{v} = L_u\hat{\mathbf{u}} + L_f\hat{\mathbf{f}}$ using the pad's axes. Hazard surfaces (lava, electric walls) cap horizontal speed and bounce the player along the surface normal.
+
+% =====================================================================
+\section{Technical Report II: The Room Chain}
+\label{sec:rooms}
+The generator is split in two. \texttt{RoomChain} spawns, seals and deletes rooms in the running game. \texttt{RoomPlanner} decides which room comes next using pure geometry, without spawning anything.
+
+\subsection{The Clay-Baking System}
+I think of authoring a room in three stages.
+
+\paragraph{1. Shaping the clay (the prefab).} A room is modelled in ProBuilder and saved as a prefab. Its contract is exactly one \emph{Entry} gate and one \emph{Exit} gate, each an anchor with a forward direction and an opening size. A room may also be marked as mirrorable or as a safe room, and may carry a tutorial message.
+
+\paragraph{2. Firing the clay (the footprint).} A menu command on the room, \emph{Create Footprint From Renderers}, walks every visible piece of the room and generates a box collider around it (or one box around the whole room, which is faster but counts the empty corner of an L-shaped room as filled). The boxes can then be adjusted by hand. The footprint is the hardened, simplified shape of the room: the only geometry the generator ever tests. It is removed when the room is spawned, so it never affects gameplay.
+
+\paragraph{3. Setting it in the chain.} The fired prefab is added to one of the room lists with a \emph{weight} and a \emph{rooms counted} value. From then on, the chain handles rotation, mirroring and placement automatically, and uses the footprint to ensure that rooms, turn rooms in particular, never overlap.
+
+\begin{figure}[t]
+\centering
+\shot{a room prefab with its orange footprint boxes}
+\caption{A ``fired'' room: mesh and footprint.}
+\end{figure}
+
+\subsection{Stitching Rooms Together}
+Each new room is positioned so that its Entry lands on the previous Exit. With $(\mathbf{p}_e, q_e)$ the Entry's position and rotation relative to the room root, and $(\mathbf{p}, q)$ the target taken from the previous Exit, the root must satisfy $q_r q_e = q$ and $\mathbf{p}_r + q_r\mathbf{p}_e = \mathbf{p}$, so
+\begin{equation}
+q_r = q\,q_e^{-1},\qquad \mathbf{p}_r = \mathbf{p} - q_r\,\mathbf{p}_e .
+\end{equation}
+Mirroring applies a scale of $-1$ along the gate's left--right axis; the inverse entry rotation is reflected to match and $\mathbf{p}_e$ is scaled the same way. The target is advanced by a \emph{gate depth} of 1 along the Exit's forward direction so that the two door frames touch instead of overlapping. Turn rooms need no special code: their Exit simply faces a different way, and everything after them follows.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth},scale=0.8]
+\draw[thick] (0,0) rectangle (3,1.6);
+\node[font=\scriptsize] at (1.5,0.8) {Room $n$};
+\draw[thick] (3.35,0) -- (6.2,0) -- (6.2,3.4) -- (4.6,3.4) -- (4.6,1.6) -- (3.35,1.6) -- cycle;
+\node[font=\scriptsize,align=center] at (4.9,0.8) {Room $n{+}1$\\(turn)};
+\draw[->,very thick,orange] (2.55,0.8) -- (3.05,0.8);
+\draw[->,very thick,blue] (3.3,0.8) -- (3.8,0.8);
+\draw[->,very thick,orange] (5.4,2.95) -- (5.4,3.75);
+\node[font=\scriptsize,orange!80!black] at (2.5,1.9) {Exit};
+\node[font=\scriptsize,blue] at (3.8,1.9) {Entry};
+\end{tikzpicture}
+\caption{The Entry of a new room is placed on the previous Exit. A turn room redirects the chain.}
+\end{figure}
+
+\subsection{Choosing a Room}
+Every room in the lists for the current state, in both its normal and mirrored forms, is a candidate. Candidates that would overlap are discarded, and one of the survivors is drawn with probability
+\begin{equation}
+P(i) = \frac{w_i}{\sum_{j\in C} w_j},
+\end{equation}
+where $C$ is the set of candidates that fit. A mirrorable room splits its weight between its two forms (currently evenly). Filtering first and drawing once gives the same odds as drawing and re-drawing, with no loop that can hang, and a seed reproduces a run.
+
+A small state machine also supports vertical sections: an ``up'' or ``down'' transition room starts a section of random length that must end with a matching return room. A section is only offered if a way out of it exists.
+
+\subsection{No Overlaps, Including Turns}
+Turns are what make overlap possible: a chain that can turn can fold back into itself.
+
+\paragraph{Oriented boxes.} Each footprint box is stored as a centre and three half-extent vectors, so a single matrix handles rotation, mirroring and vertical gates. Two boxes are separate if their shadows fail to overlap along \emph{any} of 15 axes (three face directions of each box and the nine cross products of their edges). This is the separating axis test:
+\begin{equation}
+|\mathbf{o}\cdot\hat{\mathbf{L}}| > \sum_{k=1}^{3}|\mathbf{a}_k\cdot\hat{\mathbf{L}}| + \sum_{k=1}^{3}|\mathbf{b}_k\cdot\hat{\mathbf{L}}|,
+\end{equation}
+where $\mathbf{o}$ is the offset between centres and $\mathbf{a}_k$, $\mathbf{b}_k$ are the half-extents. A bounding-sphere check rejects distant pairs first.
+
+\paragraph{Tolerances.} Existing boxes are shrunk by 0.25 so rooms that merely touch are allowed. Neighbouring rooms share a doorway by design, so against the room it connects to, the new room's boxes are shifted forward by a gate tolerance of 4 before testing.
+
+\paragraph{Exit clearance.} The $30\times30\times30$ space in front of a candidate's Exit must also be free. This one-step look-ahead prevents most dead ends.
+
+\paragraph{Backtracking.} If nothing fits, the most recent room the player has not reached is removed, that choice is banned at that spot, and the generator tries again, for at most 6 rooms. As a last resort the most likely room is placed anyway and a warning is logged, so a run never stops. Forced rooms are never removed again, and work per frame is limited, which together fix an earlier editor freeze.
+
+\subsection{Streaming}
+The chain keeps 3 rooms built ahead and 2 behind, deleting older ones, so memory does not grow with the length of a run and space can be reused. The doorway behind the player is sealed. A ``Simulate Rooms'' tool places 200 rooms in the editor and reports overlaps, rejections, backtracks and how often each room was chosen.
+
+\subsection{Safe Rooms and the Main Game}
+Entering a safe room stops the timer, fades out the music and calls off the hunt: Conseraph fades from view. Leaving it starts a fresh run, with a new countdown and Conseraph once again far below. In the main-game mode, the planner counts rooms since the last safe room and forces the next one when the count reaches
+\begin{equation}
+G_n = 30 + 5n,\qquad n = 0,1,2,\ldots
+\end{equation}
+The count is stored on each planned room, so backtracking cannot corrupt it. The logic was tested outside Unity with simulated geometry, which exposed an endless swap loop when a safe room did not fit; a cap on attempts resolved it.
+
+% =====================================================================
+\section{Technical Report III: Conseraph}
+\label{sec:conseraph}
+Conseraph flies in a straight line toward the centre of the player's capsule, through walls. His position never jumps past the player: each frame he moves toward them by at most $v\,\Delta t$. When a run starts he appears 1500 below the player and rushes up.
+
+\subsection{Distance-Based Speed}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{ll}
+\toprule
+Distance $d$ to the player & Speed \\
+\midrule
+$d > 150$ & grows exponentially, at most 80 \\
+$60 \le d \le 150$ & eases to 15 \\
+$d < 60$ & eases to 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Beyond 150,
+\begin{equation}
+v_{t+\Delta t} = \min\!\big(80,\ \max(v_t,15)\,e^{k\Delta t}\big),\quad k = 1 .
+\end{equation}
+Inside it, speed moves toward its target, rising at 20 per second and falling at 100 per second.
+
+\textbf{Example.} If the player escapes beyond 150, Conseraph needs $\ln(80/15) \approx 1.7$\,s to go from 15 to his maximum. The further the player gets, the harder he comes; once close, he slows and gives them room to react. He is a source of pressure rather than an instant loss.
+
+\subsection{Reacting to Your Gaze}
+Let $\phi$ be the angle between the camera's forward direction and the direction to Conseraph. His movement is scaled by
+\begin{equation}
+m(\phi) = \begin{cases}
+0.9 & \phi \le 30^\circ \quad \text{(you are looking at him)}\\
+1.1 & \phi \ge 150^\circ \quad \text{(your back is to him)}\\
+1.0 & \text{otherwise.}
+\end{cases}
+\end{equation}
+Watching him slows him slightly, but a runner who watches him is not watching where they are going.
+
+\subsection{Seeing Him Anywhere}
+Conseraph's shader disables the depth test (\texttt{ZTest Always}) and draws in the overlay render queue, so no wall, floor or object can hide him. His root rotates every frame to face the player. The one limit is the camera's far clipping plane at 1000 units, beyond which he is not drawn. A heart on the screen beats while he hunts, speeding up in a straight line from its normal rate at 150 to 3.5 times as fast at 60, and a bell tolls from his position, louder with proximity: audible from 120 normally, 250 when enraged and 10{,}000 in mania.
+
+\subsection{Enrage}
+When the countdown (5:10) reaches zero he becomes enraged and the distance rules stop applying. His speed restarts at 1 and climbs without limit, one step every 0.1\,s:
+\begin{equation}
+v(t) = 1 + \left\lfloor t/0.1 \right\rfloor (1 + p),
+\end{equation}
+where $p$ is the number of times he has been parried. The screen turns red, by an additional 10\% for every parry.
+
+\textbf{Example.} After 5\,s he moves at 51 if never parried, and at 151 after two parries.
+
+\subsection{The Parry}
+The parry is the player's answer to the enrage. At the instant of a dash, all of the following are checked:
+\begin{enumerate}
+  \item the player was moving at least 20 \emph{before} the dash;
+  \item Conseraph is within $30^\circ$ of the centre of the view;
+  \item the dash points within $25^\circ$ (horizontally) of him.
+\end{enumerate}
+If they pass, the player is protected for the dash glide plus a grace period ($0.25 + 0.25 = 0.5$\,s). If Conseraph touches the player in that window:
+\begin{itemize}
+  \item time freezes for 0.3\,s with a white flash and an impact sound;
+  \item the player is thrown in the direction Conseraph was travelling, at his speed;
+  \item Conseraph is thrown backward at $u = \min(10v,\ 1000)$, slowing linearly to zero over $T = 3$\,s, so he travels $uT/2$;
+  \item his climb then restarts with a larger step.
+\end{itemize}
+\textbf{Example.} Parried at $v = 50$, he is thrown at 500 and travels 750, buying real distance. The next climb is steeper, so each success raises the stakes.
+
+\begin{lstlisting}[caption={Speed climb while enraged (abridged).}]
+float step = Manic ? manicSpeed
+    : enragedSpeedStep + parryCount * parryStepGrowth;
+int stepsDue = Mathf.FloorToInt(
+    enragedElapsed / enragedStepSeconds);
+climbSpeed += (stepsDue - climbSteps) * step;
+climbSteps = stepsDue;
+\end{lstlisting}
+
+\subsection{Mania}
+158\,s after becoming enraged, on his own clock, he enters mania: each step becomes 100, parries knock him back for only 1\,s, a large ``DIE!!!!!'' warning fills the screen, and the enrage song loops its final seconds. Dying here produces a unique death screen in which every statistic is replaced by a hostile phrase and the text overruns the display.
+
+\subsection{Death and Mercy}
+A trigger around Conseraph detects the player. Safe rooms hide and stop him, and end an enrage. The death screen's title and advice depend on the circumstances: normal, enraged, singed, after one, five or ten parries, or during mania. A second way to die, leaving the rooms and falling into the void, is handled separately: after 0.5\,s outside, a warning fades in over 5\,s, and returning to the room cancels it.
+
+% =====================================================================
+\section{Reflection}
+\subsection{What Was Hard}
+\begin{itemize}
+  \item Fighting the Rigidbody, then accepting the cost of replacing it.
+  \item Slopes and sliding, where small errors in projection read as hitting a wall.
+  \item Curved walls, which remain a weakness of wall detection.
+  \item Generating turns that never overlap and never freeze the editor.
+  \item Code organisation, which I should have addressed from the start.
+\end{itemize}
+
+\subsection{What I Learned}
+Vector mathematics became practical: dot products decide whether the player is looking at something, cross products give directions along walls, and projection is the core of all movement. I learned that documentation pays for itself, that a small simulation can find bugs that play-testing would miss, and that scope grows when the foundation is solid.
+
+\editnote{Rewrite this subsection in your own voice; add what you are proudest of.}
+
+\subsection{Future Work}
+Upgrades chosen in safe rooms; the late-run changes planned around the hundredth room; more rooms, including vertical sections; further lore; improved curved-wall handling; and audio loading optimisation. \editnote{The syllabus also asks for automated tests across 1,000 seeds, a reach-envelope table and a demonstration video. Report their status.}
+
+\section{Conclusion}
+I set out to make a character move. I ended with a custom movement engine, a generator that builds a factory without end, an antagonist with rules the player can learn and exploit, and the beginning of a story. The pivots were not detours from the course: each one applied the same vectors and physics to a larger problem. I plan to keep running with it.
+
+\balance
+\begin{thebibliography}{9}
+\bibitem{peck} S.~L. Peck, \emph{A Short Stay in Hell}. Strange Violin Editions.
+\bibitem{unity} Unity Technologies, ``Unity Learn.'' \url{https://learn.unity.com/}
+\bibitem{chisel} RadicalCSG, ``Chisel.'' \url{https://github.com/RadicalCSG/com.chisel}
+\bibitem{repo} R.~Freese, ``A Quick Sprint Through Hell,'' source repository. \url{https://github.com/froxenfather/A-Quick-Sprint-Through-Hell}
+\end{thebibliography}
+
+\end{document}

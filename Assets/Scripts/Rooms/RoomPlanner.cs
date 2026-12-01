@@ -3,7 +3,7 @@ using UnityEngine;
 
 // which list a room comes from.
 // the first four are what the generator picks from normally, the next four are used inside an up or down section.
-// SafeRooms is only used when a safe room has to be placed (the first room after the chute when the tutorial is off)
+// SafeRooms is only used when a safe room has to be placed (the first room after the chute when the tutorial is off, and safe room goals)
 public enum RoomCategory
 {
     Forward,
@@ -77,6 +77,14 @@ public class RoomPlannerSettings
 
     // how far in front of the previous room's Exit gate the next room's Entry gate goes, so the two door frames touch instead of overlapping
     public float gateDepth;
+
+    // safe room goals (set on RoomChain): once this many rooms have been placed since the last safe room, the next room is a safe room.
+    // counted like the Rooms counter: each room counts as its "rooms counted" number, and safe, tutorial and starter rooms don't count.
+    // 0 turns goals off, which is the normal chain
+    public int safeRoomGoal;
+
+    // how many more rooms each goal asks for than the goal before it
+    public int safeRoomGoalIncrease;
 }
 
 // decides which room comes next and where it goes, without spawning anything:
@@ -114,6 +122,12 @@ public class RoomPlanner
         public Quaternion exitRotation;
 
         public ChainState stateAfter;
+
+        // for safe room goals: how many rooms (as counted) have been placed since the last safe room, this one included,
+        // and how many goal safe rooms have been placed so far.
+        // kept on each room, so taking rooms back (or deleting old ones) can never put the count wrong
+        public int roomsSinceSafe;
+        public int safeGoalsPlaced;
     }
 
     private class Candidate
@@ -158,6 +172,7 @@ public class RoomPlanner
     private static readonly RoomCategory[] DownPool = { RoomCategory.DownRooms };
     private static readonly RoomCategory[] UpReturnPool = { RoomCategory.UpReturns };
     private static readonly RoomCategory[] DownReturnPool = { RoomCategory.DownReturns };
+    private static readonly RoomCategory[] SafePool = { RoomCategory.SafeRooms };
 
     private readonly RoomPlannerSettings settings;
     private readonly System.Random random;
@@ -187,6 +202,9 @@ public class RoomPlanner
     public int ForcedCount { get; private set; }
     public int[] CategoryCounts { get; } = new int[9];
 
+    // how many times the goal safe room that is due now has failed to fit (0 again once it is placed)
+    private int safeRoomMisses;
+
     // the same three reasons, for the search that is running right now (used in the warning when a room has to be forced)
     private int searchPrevious;
     private int searchOlder;
@@ -198,6 +216,9 @@ public class RoomPlanner
         this.random = random;
         this.startPosition = startPosition;
         this.startRotation = startRotation;
+
+        if (settings.safeRoomGoal > 0 && !HasUsable(RoomCategory.SafeRooms))
+            Debug.LogWarning("Safe room goals are on, but the Safe Rooms list has no room with a weight above 0, so no safe room can ever be forced.");
     }
 
     // true if the normal level has at least one room it could pick
@@ -255,7 +276,8 @@ public class RoomPlanner
                 Debug.LogWarning($"The room '{prefab.name}' overlaps the rooms before it. It is placed anyway, because its place in the order is fixed. Check its footprint, or move the room.", prefab);
         }
 
-        planned = Commit(candidate, CurrentState, true);
+        // a fixed room (starter, tutorial) doesn't count toward a safe room goal
+        planned = Commit(candidate, CurrentState, true, false);
         CategoryCounts[(int)RoomCategory.Forward]--;
 
         return true;
@@ -285,6 +307,11 @@ public class RoomPlanner
                 planned = Commit(Draw(), state, false);
                 return true;
             }
+
+            // a goal safe room that doesn't fit: taking rooms back lets a different one lead up to it, but only so many times,
+            // or it could swap the same couple of rooms for ever and never get there. after that it is placed anyway, so it always arrives
+            if (SafeRoomDue && ++safeRoomMisses > settings.maxBacktracks)
+                return TryForce(out planned);
 
             // nothing fits: take the last room back and try something else there
             // (never a room the player has reached, never a room that was forced in, and only so many in a row)
@@ -497,6 +524,51 @@ public class RoomPlanner
     }
 
     // ============================================================
+    // SAFE ROOM GOALS (only when settings.safeRoomGoal is above 0)
+    // ============================================================
+
+    // how many rooms the goal asks for after this many goal safe rooms: the first goal, plus the increase for each one
+    private int GoalAfter(int goalSafeRooms)
+    {
+        return settings.safeRoomGoal + settings.safeRoomGoalIncrease * goalSafeRooms;
+    }
+
+    // true when the next room has to be a safe room, because the goal has been reached.
+    // never in the middle of an up or down section: the section is finished first, so the level comes back to its own height
+    private bool SafeRoomDue
+    {
+        get
+        {
+            if (settings.safeRoomGoal <= 0 || records.Count == 0 || !HasUsable(RoomCategory.SafeRooms))
+                return false;
+
+            Record last = records[records.Count - 1];
+
+            return last.stateAfter.mode == ChainMode.Level && last.roomsSinceSafe >= GoalAfter(last.safeGoalsPlaced);
+        }
+    }
+
+    // the lists the next room may come from: only the safe rooms when one is due, the usual ones otherwise
+    private RoomCategory[] NextPool(ChainState state)
+    {
+        return SafeRoomDue ? SafePool : PoolFor(state);
+    }
+
+    // close to a goal, a room that counts as several could jump past it (a 3-room with 1 to go).
+    // so those are dropped, as long as something else is left to pick
+    private void DropRoomsThatOvershootTheGoal()
+    {
+        if (settings.safeRoomGoal <= 0 || records.Count == 0 || SafeRoomDue)
+            return;
+
+        Record last = records[records.Count - 1];
+        int toGo = GoalAfter(last.safeGoalsPlaced) - last.roomsSinceSafe;
+
+        if (candidates.Exists(candidate => Mathf.Max(1, candidate.entry.roomsCounted) <= toGo))
+            candidates.RemoveAll(candidate => Mathf.Max(1, candidate.entry.roomsCounted) > toGo);
+    }
+
+    // ============================================================
     // CANDIDATES
     // ============================================================
 
@@ -505,13 +577,15 @@ public class RoomPlanner
         candidates.Clear();
         rejectedBoxes.Clear();
 
-        foreach (RoomCategory category in PoolFor(state))
+        foreach (RoomCategory category in NextPool(state))
         {
             if (!CanStartSection(category))
                 continue;
 
             AddListCandidates(category, position, rotation);
         }
+
+        DropRoomsThatOvershootTheGoal();
     }
 
     // every usable room in one list, plain and mirrored, added as a candidate if it fits
@@ -727,15 +801,30 @@ public class RoomPlanner
     }
 
     // makes the candidate a real room in the list, and works out the state after it
-    private PlannedRoom Commit(Candidate candidate, ChainState state, bool forced)
+    private PlannedRoom Commit(Candidate candidate, ChainState state, bool forced, bool countsTowardGoal = true)
     {
         Matrix4x4 exitWorld = candidate.matrix * candidate.blueprint.exitMatrix;
+
+        // for safe room goals, worked out before this room is added.
+        // a safe room starts the count again, and one placed because the goal was reached raises the next goal
+        bool isSafeRoom = candidate.category == RoomCategory.SafeRooms || candidate.entry.room.IsSafeRoom;
+        bool isGoalSafeRoom = isSafeRoom && SafeRoomDue;
+        int sinceSafe = records.Count > 0 ? records[records.Count - 1].roomsSinceSafe : 0;
+        int goalsPlaced = records.Count > 0 ? records[records.Count - 1].safeGoalsPlaced : 0;
 
         Record record = new Record();
         record.prefab = candidate.entry.room;
         record.category = candidate.category;
         record.mirror = candidate.mirror;
-        record.forced = forced;
+
+        // a goal safe room is guaranteed, so backtracking never takes it back
+        record.forced = forced || isGoalSafeRoom;
+
+        record.roomsSinceSafe = isSafeRoom ? 0 : sinceSafe + (countsTowardGoal ? Mathf.Max(1, candidate.entry.roomsCounted) : 0);
+        record.safeGoalsPlaced = goalsPlaced + (isGoalSafeRoom ? 1 : 0);
+
+        if (isGoalSafeRoom)
+            safeRoomMisses = 0;
         record.boxes = candidate.boxes;
         record.boundsCenter = candidate.boundsCenter;
         record.boundsRadius = candidate.blueprint.boundsRadius;
@@ -775,7 +864,7 @@ public class RoomPlanner
         RoomEntry best = null;
         RoomCategory bestCategory = RoomCategory.Forward;
 
-        foreach (RoomCategory category in PoolFor(state))
+        foreach (RoomCategory category in NextPool(state))
         {
             RoomEntry[] list = settings.lists[(int)category];
 

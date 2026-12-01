@@ -43,6 +43,20 @@ public class RoomChain : MonoBehaviour
     [Header("Rooms (safe rooms)")]
     [SerializeField] private RoomEntry[] safeRooms;
 
+    // safe room goals: clear this many rooms and the next room is a guaranteed safe room from the Safe Rooms list.
+    // 0 turns goals off, so safe rooms only appear where described above.
+    // rooms are counted like the Rooms counter: a room that counts as 3 counts 3, and safe, tutorial and starter rooms don't count.
+    // near a goal, a room that would jump past it is not picked, so the safe room comes right on the number.
+    // the planning is in RoomPlanner (see "SAFE ROOM GOALS" there)
+    [Header("Safe room goals (0 = off)")]
+    [Min(0)]
+    [SerializeField] private int roomsToFirstSafeRoom = 0;
+
+    // each goal asks for this many more rooms than the one before it: a first goal of 30 and 5 here gives 30, 35, 40, 45...
+    // 0 keeps every goal the same
+    [Min(0)]
+    [SerializeField] private int extraRoomsPerSafeRoom = 5;
+
     // each list has a weight box beside every room: 1 is normal, 0.5 is half as likely, 4 is four times as likely, 0 means never
     [Header("Rooms (normal level)")]
     [SerializeField] private RoomEntry[] forwardRooms;
@@ -742,6 +756,8 @@ public class RoomChain : MonoBehaviour
         settings.overlapTolerance = overlapTolerance;
         settings.maxBacktracks = maxBacktracks;
         settings.gateDepth = gateDepth;
+        settings.safeRoomGoal = roomsToFirstSafeRoom;
+        settings.safeRoomGoalIncrease = extraRoomsPerSafeRoom;
 
         return new RoomPlanner(settings, random, transform.position, transform.rotation);
     }

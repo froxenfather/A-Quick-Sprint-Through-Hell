@@ -43,10 +43,11 @@ public class RoomChain : MonoBehaviour
     [Header("Rooms (safe rooms)")]
     [SerializeField] private RoomEntry[] safeRooms;
 
-    // safe room goals: clear this many rooms and the next room is a guaranteed safe room from the Safe Rooms list.
+    // safe room goals: the door number of the first safe room, counted from the last safe room.
+    // 30 means 29 rooms and then a guaranteed safe room from the Safe Rooms list behind door 30.
     // 0 turns goals off, so safe rooms only appear where described above.
     // rooms are counted like the Rooms counter: a room that counts as 3 counts 3, and safe, tutorial and starter rooms don't count.
-    // near a goal, a room that would jump past it is not picked, so the safe room comes right on the number.
+    // near a goal, a room or up/down section that would jump past it is not picked, so the safe room comes right on the number.
     // the planning is in RoomPlanner (see "SAFE ROOM GOALS" there)
     [Header("Safe room goals (0 = off)")]
     [Min(0)]
@@ -56,6 +57,27 @@ public class RoomChain : MonoBehaviour
     // 0 keeps every goal the same
     [Min(0)]
     [SerializeField] private int extraRoomsPerSafeRoom = 5;
+
+    // the first stretch whose safe room door would reach this number ends at this door with the Finale Room instead.
+    // with 30 and 5 that is the stretch after the safe room at door 95, so door 100 is the finale.
+    // nothing is built after the finale room.
+    // 0 means no finale
+    [Header("Finale (needs safe room goals)")]
+    [Min(0)]
+    [SerializeField] private int finaleDoor = 100;
+
+    // the room behind the finale door.
+    // it needs an Entry and an Exit gate like any room, and is where the portal to the finale scene goes.
+    // tick Safe Room on it to stop the timer and Conseraph when the player goes in.
+    // leave empty for no finale, safe rooms then carry on past the finale door
+    [SerializeField] private Room finaleRoom;
+
+    // the room that always comes right before a goal safe room, and before the finale (not before the opening safe room).
+    // it counts as one of the doors: with a first goal of 30, the hallway is behind door 29 and the safe room behind door 30.
+    // it is only placed where the safe room also fits after it, and the two always arrive.
+    // leave empty for no hallway
+    [Header("Hallway before safe room (needs safe room goals)")]
+    [SerializeField] private Room safeRoomHallway;
 
     // each list has a weight box beside every room: 1 is normal, 0.5 is half as likely, 4 is four times as likely, 0 means never
     [Header("Rooms (normal level)")]
@@ -293,6 +315,9 @@ public class RoomChain : MonoBehaviour
             Debug.LogWarning($"RoomChain debug mode is ON: the timer starts at {debugTimerSeconds} seconds and the song doesn't play. Untick Debug Mode on the RoomChain for the real game.", this);
 
         planner = CreatePlanner(new System.Random(usedSeed));
+
+        if (roomsToFirstSafeRoom > 0 && finaleDoor > 0 && finaleRoom == null)
+            Debug.LogWarning($"RoomChain has no Finale Room, so there is no finale at door {finaleDoor} and safe rooms carry on past it.", this);
 
         if (!planner.HasLevelRooms())
         {
@@ -581,7 +606,8 @@ public class RoomChain : MonoBehaviour
     {
         int attempts = 0;
 
-        while (rooms.Count < passedCount + 1 + roomsAhead)
+        // the finale room is the end of the chain, so nothing is built after it
+        while (rooms.Count < passedCount + 1 + roomsAhead && !planner.FinalePlaced)
         {
             // a hard limit on the work done in one frame, so a layout that nothing fits (or a bug) can never freeze the editor
             // taking rooms back to find a better one can make this loop run more times than there are rooms to build
@@ -745,7 +771,9 @@ public class RoomChain : MonoBehaviour
         {
             forwardRooms, turnRooms, upTransitions, downTransitions,
             upRooms, downRooms, upReturns, downReturns,
-            safeRooms
+            safeRooms,
+            finaleRoom != null ? new[] { new RoomEntry { room = finaleRoom } } : new RoomEntry[0],
+            safeRoomHallway != null ? new[] { new RoomEntry { room = safeRoomHallway } } : new RoomEntry[0]
         };
 
         settings.mirrorChance = mirrorChance;
@@ -758,6 +786,7 @@ public class RoomChain : MonoBehaviour
         settings.gateDepth = gateDepth;
         settings.safeRoomGoal = roomsToFirstSafeRoom;
         settings.safeRoomGoalIncrease = extraRoomsPerSafeRoom;
+        settings.finaleDoor = finaleDoor;
 
         return new RoomPlanner(settings, random, transform.position, transform.rotation);
     }
@@ -766,8 +795,8 @@ public class RoomChain : MonoBehaviour
     // DEBUGGING
     // ============================================================
 
-    // places a lot of rooms with the planner alone (nothing is spawned) and keeps every one, so you can see how often the safeguard has to step in
-    // the live game deletes rooms behind the player, so this is a much harder test than playing
+    // places a lot of rooms with the planner alone (nothing is spawned), so you can see how often the safeguard has to step in.
+    // like the live game it forgets rooms far behind the newest one, so the numbers match what happens while playing
     [ContextMenu("Simulate Rooms")]
     private void Simulate()
     {
@@ -798,27 +827,46 @@ public class RoomChain : MonoBehaviour
             test.TryPlanSafeRoom(out PlannedRoom safePlan);
         }
 
-        for (int i = 0; i < simulateRooms; i++)
-        {
-            // like the live game, only the newest few rooms can be taken back, and the first room always stays
-            if (!test.TryPlanNext(Mathf.Max(0, test.Count - 1 - roomsAhead), out PlannedRoom plan, out int removed))
-                break;
-        }
-
-        simulated = test;
-
-        // counted from the rooms that are left (rooms that were taken back and replaced don't count)
-        int[] counts = new int[9];
+        // counted from the rooms that stay (rooms that were taken back and replaced don't count)
+        int[] counts = new int[11];
 
         // how many times each room prefab was used, most used first
         Dictionary<Room, int> perRoom = new Dictionary<Room, int>();
 
-        foreach (RoomPlanner.Record record in test.Records)
+        int total = 0;
+        int overlaps = 0;
+
+        void Tally(RoomPlanner.Record record)
         {
+            total++;
             counts[(int)record.category]++;
             perRoom.TryGetValue(record.prefab, out int used);
             perRoom[record.prefab] = used + 1;
         }
+
+        // the most rooms that exist at once while playing
+        int alive = Mathf.Max(2, roomsBehind + 1 + roomsAhead);
+
+        for (int i = 0; i < simulateRooms && !test.FinalePlaced; i++)
+        {
+            // like the live game, only the newest few rooms can be taken back
+            if (!test.TryPlanNext(Mathf.Max(0, test.Count - 1 - roomsAhead), out PlannedRoom plan, out int removed))
+                break;
+
+            while (test.Count > alive)
+            {
+                Tally(test.Records[0]);
+                overlaps += test.CountOverlapsWithOldest();
+                test.RemoveOldest();
+            }
+        }
+
+        simulated = test;
+
+        foreach (RoomPlanner.Record record in test.Records)
+            Tally(record);
+
+        overlaps += test.CountOverlaps();
 
         List<KeyValuePair<Room, int>> sorted = new List<KeyValuePair<Room, int>>(perRoom);
         sorted.Sort((a, b) => b.Value.CompareTo(a.Value));
@@ -826,16 +874,16 @@ public class RoomChain : MonoBehaviour
         string perRoomText = "";
 
         foreach (KeyValuePair<Room, int> pair in sorted)
-            perRoomText += $"\n    {pair.Key.name}: {pair.Value}  ({100f * pair.Value / Mathf.Max(1, test.Count):F1}%)";
+            perRoomText += $"\n    {pair.Key.name}: {pair.Value}  ({100f * pair.Value / Mathf.Max(1, total):F1}%)";
 
         Debug.Log(
-            $"Simulated {test.Count} rooms (seed {usedSeed}):\n" +
-            $"  overlapping pairs: {test.CountOverlaps()}  (should be 0, except where a room was forced)\n" +
+            $"Simulated {total} rooms (seed {usedSeed}), keeping {alive} at a time like the game:\n" +
+            $"  overlapping pairs: {overlaps}  (should be 0, except where a room was forced)\n" +
             $"  rooms thrown away before one fit: {test.RejectedCount}  ({test.RejectedByPrevious} ran into the room before, {test.RejectedByOlder} into older rooms, {test.RejectedByClearance} had their exit clearance blocked)\n" +
             $"  times a room was taken back: {test.BacktrackCount}\n" +
             $"  rooms forced in anyway: {test.ForcedCount}\n" +
             $"  forward {counts[0]}, turns {counts[1]}, up transitions {counts[2]}, down transitions {counts[3]}, " +
-            $"up rooms {counts[4]}, down rooms {counts[5]}, up returns {counts[6]}, down returns {counts[7]}, safe rooms {counts[8]}\n" +
+            $"up rooms {counts[4]}, down rooms {counts[5]}, up returns {counts[6]}, down returns {counts[7]}, safe rooms {counts[8]}, finale {counts[9]}, hallways {counts[10]}\n" +
             $"  per room (most used first, a room that was never picked is missing):{perRoomText}",
             this);
     }

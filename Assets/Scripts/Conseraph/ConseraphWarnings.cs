@@ -2,13 +2,19 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-// the two big messages Conseraph puts in the middle of the screen.
+// the big messages Conseraph puts in the middle of the screen.
 // put this on the Conseraph object. each message builds its own overlay, so there is nothing else to set up.
 //
 //   Chase  "here it comes..." types itself out, letter by letter, every time he starts to chase (the run starts: the player leaves a safe room).
 //          the words shake while they type, then stay a moment and fade away.
+//   Taunt  a phrase from Taunt.cs, typed in the same place and style as the chase message.
+//          every letter makes a sound (ConseraphSound).
+//          while he is not enraged: when he is within his Close Distance (Conseraph).
+//          while he is enraged: when he is parried, typed faster.
+//          each of the two kinds has its own cooldown.
 //   Manic  "DIE!!!!!" fades in from nothing once he goes manic (Mania Mode, see Conseraph), and fades away when the enrage ends.
-//          the words shake for as long as they show, and an optional sound gets louder as they get stronger.
+//          the words shake for as long as they show.
+// all the sounds (the manic sound and the taunt letters) are in ConseraphSound
 //
 // the shake is the same as the countdown timer's: the words jump to a random spot a few pixels from their place, a few times a second
 [RequireComponent(typeof(Conseraph))]
@@ -75,6 +81,28 @@ public class ConseraphWarnings : MonoBehaviour
     [SerializeField] private float chaseJitterChangesPerSecond = 16f;
 
     // ============================================================
+    // TAUNTS (the words themselves are in Taunt.cs)
+    // ============================================================
+
+    [Header("Taunts: timing")]
+    // after a close-distance taunt starts, how long until the next one can (seconds)
+    [Min(0f)]
+    [SerializeField] private float closeTauntCooldownSeconds = 30f;
+
+    // after an enraged taunt starts, how long until a parry can bring up the next one (seconds)
+    [Min(0f)]
+    [SerializeField] private float enragedTauntCooldownSeconds = 15f;
+
+    // how many times faster than the chase message an enraged taunt types
+    [Min(0.1f)]
+    [SerializeField] private float enragedTauntSpeedMultiplier = 3f;
+
+    // how long a finished taunt stays on the screen before it fades (seconds).
+    // it fades over Chase Fade Out Seconds
+    [Min(0f)]
+    [SerializeField] private float tauntHoldSeconds = 1f;
+
+    // ============================================================
     // MANIC: "DIE!!!!!"
     // ============================================================
 
@@ -113,20 +141,6 @@ public class ConseraphWarnings : MonoBehaviour
     [Min(0.01f)]
     [SerializeField] private float manicClearSeconds = 0.4f;
 
-    [Header("Manic: sound")]
-    // plays while "DIE!!!!!" is on the screen and gets louder as it gets stronger.
-    // leave empty for no sound
-    [FormerlySerializedAs("warningSound")]
-    [SerializeField] private AudioClip manicSound;
-
-    [FormerlySerializedAs("maxVolume")]
-    [Range(0f, 1f)]
-    [SerializeField] private float manicMaxVolume = 1f;
-
-    // ticked: the sound loops for as long as the words are showing
-    [FormerlySerializedAs("loopSound")]
-    [SerializeField] private bool manicLoopSound = true;
-
     // the words jump to a random spot up to this far (in pixels) from their place, again and again, for as long as they are showing.
     // 0 turns the jitter off.
     // it is read every frame, so you can drag the slider during Play mode and see the change straight away
@@ -153,10 +167,23 @@ public class ConseraphWarnings : MonoBehaviour
     private float chaseTyped;
     private float chaseHeld;
 
+    // the message on the screen now (chase or taunt): how fast it types, how long it holds, and whether its letters make a sound
+    private float typingSpeed;
+    private float holdFor;
+    private bool letterSounds;
+    private int lettersShown;
+
+    // seconds until each kind of taunt can happen again
+    private float closeTauntWait;
+    private float enragedTauntWait;
+
     // the manic warning
     private CanvasGroup manicGroup;
     private RectTransform manicRect;
-    private AudioKit.LevelSound manicSoundPlayer;
+
+    // the sounds, if there is a ConseraphSound on him
+    private ConseraphSound sound;
+    private bool hasSound;
     private readonly UiKit.Jitter manicJitter = new UiKit.Jitter();
 
     private void Awake()
@@ -173,19 +200,24 @@ public class ConseraphWarnings : MonoBehaviour
         BuildChaseUI();
         BuildManicUI();
 
-        manicSoundPlayer = new AudioKit.LevelSound(gameObject, manicSound, manicLoopSound);
+        sound = GetComponent<ConseraphSound>();
+        hasSound = sound != null;
     }
 
     private void OnEnable()
     {
         if (roomChain != null)
             roomChain.RunStarted += OnRunStarted;
+
+        conseraph.Parried += OnParried;
     }
 
     private void OnDisable()
     {
         if (roomChain != null)
             roomChain.RunStarted -= OnRunStarted;
+
+        conseraph.Parried -= OnParried;
 
         // nothing should be left on the screen or playing
         chasePhase = ChasePhase.Idle;
@@ -195,9 +227,6 @@ public class ConseraphWarnings : MonoBehaviour
 
         if (manicGroup != null)
             manicGroup.alpha = 0f;
-
-        if (manicSoundPlayer != null)
-            manicSoundPlayer.Stop();
     }
 
     // real time, so the freeze frame of a parry doesn't stall the fades
@@ -205,6 +234,7 @@ public class ConseraphWarnings : MonoBehaviour
     {
         float deltaTime = Time.unscaledDeltaTime;
 
+        UpdateTaunts(deltaTime);
         UpdateChase(deltaTime);
         UpdateManic(deltaTime);
     }
@@ -216,9 +246,20 @@ public class ConseraphWarnings : MonoBehaviour
     // the run starts, at the first safe room or a later one: the message types itself out from the first letter
     private void OnRunStarted()
     {
+        TypeMessage(chaseMessage, chaseCharactersPerSecond, chaseHoldSeconds, false);
+    }
+
+    // types a message in the middle of the screen from the first letter, replacing whatever is there
+    private void TypeMessage(string message, float charactersPerSecond, float holdSeconds, bool withLetterSounds)
+    {
+        typingSpeed = charactersPerSecond;
+        holdFor = holdSeconds;
+        letterSounds = withLetterSounds;
+        lettersShown = 0;
+
         // the text is laid out whole, so the letters don't shift while it types.
         // none of them are shown yet
-        chaseLabel.text = chaseMessage;
+        chaseLabel.text = message;
         chaseLabel.maxVisibleCharacters = 0;
         chaseLabel.ForceMeshUpdate();
 
@@ -235,8 +276,8 @@ public class ConseraphWarnings : MonoBehaviour
         switch (chasePhase)
         {
             case ChasePhase.Typing:
-                chaseTyped += chaseCharactersPerSecond * deltaTime;
-                chaseLabel.maxVisibleCharacters = Mathf.Min(chaseTotalCharacters, Mathf.FloorToInt(chaseTyped));
+                chaseTyped += typingSpeed * deltaTime;
+                ShowLetters(Mathf.Min(chaseTotalCharacters, Mathf.FloorToInt(chaseTyped)));
 
                 // finished typing: it stops shaking and rests in its place, like the timer
                 if (chaseTyped >= chaseTotalCharacters)
@@ -247,7 +288,7 @@ public class ConseraphWarnings : MonoBehaviour
             case ChasePhase.Holding:
                 chaseHeld += deltaTime;
 
-                if (chaseHeld >= chaseHoldSeconds)
+                if (chaseHeld >= holdFor)
                     chasePhase = ChasePhase.Fading;
 
                 break;
@@ -265,6 +306,25 @@ public class ConseraphWarnings : MonoBehaviour
         chaseJitter.Update(chaseLabel.rectTransform, chasePhase == ChasePhase.Typing, chaseJitterPixels, chaseJitterChangesPerSecond, deltaTime);
     }
 
+    // shows the message up to this many letters, with one sound if any of the new ones isn't a space
+    private void ShowLetters(int count)
+    {
+        chaseLabel.maxVisibleCharacters = count;
+
+        bool newLetter = false;
+
+        for (int i = lettersShown; i < count; i++)
+        {
+            if (!char.IsWhiteSpace(chaseLabel.textInfo.characterInfo[i].character))
+                newLetter = true;
+        }
+
+        lettersShown = count;
+
+        if (newLetter && letterSounds && hasSound)
+            sound.PlayTauntLetter();
+    }
+
     // a full-screen overlay with one text in the middle, invisible until the run starts
     private void BuildChaseUI()
     {
@@ -272,6 +332,38 @@ public class ConseraphWarnings : MonoBehaviour
 
         chaseLabel = UiKit.CreateText(chaseGroup.transform, "Message", new Vector2(0.5f, 0.5f), new Vector2(1700f, 300f), chaseFont, chaseFontSize, chaseTextColor, chaseOutlineColor, chaseOutlineThickness);
         chaseLabel.characterSpacing = chaseLetterSpacing;
+    }
+
+    // ============================================================
+    // TAUNTS
+    // ============================================================
+
+    // the close-distance taunt: while he hunts without being enraged, he is within his Close Distance, and the cooldown is over.
+    // it waits for any message already on the screen
+    private void UpdateTaunts(float deltaTime)
+    {
+        closeTauntWait -= deltaTime;
+        enragedTauntWait -= deltaTime;
+
+        if (closeTauntWait > 0f || chasePhase != ChasePhase.Idle)
+            return;
+
+        // Conseraph switches himself off when there is no player, and then there is no distance to go by
+        if (!conseraph.enabled || !conseraph.Hunting || conseraph.Enraged || conseraph.DistanceToPlayer > conseraph.CloseDistance)
+            return;
+
+        TypeMessage(Taunt.PickClose(), chaseCharactersPerSecond, tauntHoldSeconds, true);
+        closeTauntWait = closeTauntCooldownSeconds;
+    }
+
+    // the enraged taunt: a parry brings one up if its cooldown is over, replacing any message on the screen
+    private void OnParried()
+    {
+        if (!conseraph.Enraged || enragedTauntWait > 0f)
+            return;
+
+        TypeMessage(Taunt.PickEnraged(), chaseCharactersPerSecond * enragedTauntSpeedMultiplier, tauntHoldSeconds, true);
+        enragedTauntWait = enragedTauntCooldownSeconds;
     }
 
     // ============================================================
@@ -287,7 +379,8 @@ public class ConseraphWarnings : MonoBehaviour
         manicGroup.alpha = alpha;
 
         // the sound gets louder with the words, and the words shake for as long as they show
-        manicSoundPlayer.Set(alpha, manicMaxVolume);
+        if (hasSound)
+            sound.SetManicLevel(alpha);
         manicJitter.Update(manicRect, alpha > 0f, manicJitterPixels, manicJitterChangesPerSecond, deltaTime);
     }
 

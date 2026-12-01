@@ -116,6 +116,15 @@ The flash is a full-screen `Image` on its own Screen Space - Overlay canvas, sor
 - Multiplying by `Visibility` makes the toll fade out and in with him.
 - A WAV or OGG loops cleanly. An MP3 usually has a tiny gap at the loop point.
 
+## Toll ramp (`ConseraphSound.cs`)
+When he becomes enraged or manic, the toll's hearing distance and top volume climb to the new numbers over `tollRampSeconds` (3) instead of jumping. Going back down is immediate. 0 = jump.
+
+## Taunts (`Taunt.cs`, `ConseraphWarnings.cs`)
+The words are two lists inside `Taunt.cs` (close and enraged), edited in the script like the death messages. `ConseraphWarnings` types them with the same text as "here it comes...", shaking while they type, then still for `tauntHoldSeconds` (1), then fading over Chase Fade Out Seconds.
+- **Close:** not enraged, hunting, within **Close Distance**, nothing else on screen, once per `closeTauntCooldownSeconds` (30).
+- **Enraged:** on a parry, at most once per `enragedTauntCooldownSeconds` (15), replacing any message, typed `enragedTauntSpeedMultiplier` (3) times as fast. Distance doesn't matter.
+- **Letter sound:** drag a clip into **Taunt Letter Sound** on **Conseraph Sound** (all of his sounds live there: the toll, the manic "DIE" sound and the taunt letters). It plays once for each new letter (spaces are silent). `ConseraphWarnings` just calls `ConseraphSound.PlayTauntLetter()` and `SetManicLevel()`.
+
 ## Facing
 - Every `LateUpdate` the root turns to look at the middle of the player's capsule: `player.transform.TransformPoint(capsule.center)`. That follows the player smoothly and still tracks the shorter capsule while sliding.
 - `Quaternion.LookRotation(root.position - target, Vector3.up)`. A sprite is seen from its -Z side, so forward points away from the player. World up stays up, so he never rolls and a tilt is always measured from true vertical.

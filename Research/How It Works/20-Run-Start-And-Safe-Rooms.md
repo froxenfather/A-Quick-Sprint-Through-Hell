@@ -9,7 +9,37 @@ The game starts calm: the clock says UR GOOD and Conseraph is invisible and stil
 2. The player leaves the first safe room: `RoomChain.StartRun()`.
 3. They reach a later safe room (a room with **Safe Room** ticked): `RoomChain.PauseRun()`. They leave it: `StartRun()` again.
 
-There is no game mode switch yet. A mode chooser is planned for the lobby, and this version is meant to become the TimeTrial mode, so the run simply always starts when the first safe room is left.
+There is no game mode chooser yet (one is planned for the lobby). For now the **Safe room goals** setting decides: 0 plays as TimeTrial, with no safe rooms after the first one.
+
+## Safe room goals and the finale
+Set on the RoomChain, planned in `RoomPlanner` (section "SAFE ROOM GOALS").
+
+| field | default | meaning |
+|---|---|---|
+| **Rooms To First Safe Room** | 0 (off) | the door number of the first safe room, counted from the opening safe room. 30 = 29 rooms, then the safe room behind door 30 |
+| **Extra Rooms Per Safe Room** | 5 | added to the door number after each safe room: 30, 35, 40... |
+| **Finale Door** | 100 | the first stretch whose door would reach this ends at exactly this door with the finale instead. 0 = no finale |
+| **Finale Room** | empty | the room behind the finale door. Empty = no finale, safe rooms carry on |
+
+- Each stretch counts from the last safe room, in counted rooms (a room that counts as 3 counts 3). Starter, tutorial and safe rooms don't count. It is not the on-screen total, and the planner counts as it builds, ahead of the player. The count is stored on each planned room, so taking rooms back can't put it wrong.
+- With 30 and 5: safe rooms behind doors 30, 35 ... 95, and the next stretch has the finale behind door 100.
+- Near the door, a room that would jump past it is not picked. An up or down section is only started if it can finish in front of the door, and is made shorter if needed.
+- The safe room (or finale) always arrives: if it doesn't fit, rooms the player hasn't reached are swapped, and after `maxBacktracks` tries it is placed anyway, overlapping. It is never taken back. The door can only be late if the lists leave no choice (every room that fits counts too many).
+- An empty **Safe Rooms** list with goals on is an error in the Console, and then there are no goals and no finale.
+- Nothing is built after the finale room.
+
+### Hallway before the safe room
+**Safe Room Hallway** (its own header on the RoomChain) is a room that always comes right before every goal safe room and before the finale. Not before the opening safe room. Empty = no hallway.
+- It counts as a door: with a first goal of 30, the hallway is behind door 29 and the safe room behind door 30.
+- The planner only places it where a safe room (or the finale) also fits after it. If none does, it swaps unreached rooms, and after `maxBacktracks` tries places both anyway. Neither is ever taken back.
+- It needs one Entry gate, one Exit gate and a footprint. Don't tick Safe Room on it.
+
+### Simulate Rooms
+Simulate keeps only as many rooms as the game does (Rooms Behind + current + Rooms Ahead) and forgets older ones, so its take-back and overlap numbers match real play. The per-room counts still cover every room it placed.
+
+**Setting up the finale marker:** make a room prefab with one Entry and one Exit gate and a footprint, untick **Can Mirror** (a mirrored trigger box misbehaves), put a trigger collider with the `Portal` script inside it, and set its **Next Scene Name** to a placeholder scene that is in Build Settings. `Portal` can play a video while it loads. Tick **Safe Room** on its `Room` to stop the timer and Conseraph when the player goes in. Then drag it into **Finale Room**.
+
+**Testing:** set **Rooms To First Safe Room** to 3, **Extra** to 1 and **Finale Door** to 5: safe rooms behind doors 3 and 4, then the finale behind door 5. Right-click the RoomChain > **Simulate Rooms** also stops at the finale and reports it.
 
 ## Events (all on `RoomChain`)
 | event | when | who listens |

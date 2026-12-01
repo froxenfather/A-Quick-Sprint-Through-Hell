@@ -8,8 +8,12 @@ using UnityEngine.Serialization;
 //     the volume is worked out here from the distance, so Unity's own distance fade is switched off.
 //     it fades in and out with him, so it is silent while he is invisible.
 //     he can be heard from further away while he is enraged, and much further while he is manic.
+//     that distance grows over a few seconds instead of jumping, so he fades in instead of suddenly blaring.
 //
-// leave the clip empty for no toll
+//   The manic warning sound: plays while "DIE!!!!!" is on the screen and gets louder as the words get stronger (ConseraphWarnings tells it how strong).
+//   The taunt letters: one sound for every letter of a taunt as it types out (ConseraphWarnings tells it when).
+//
+// leave a clip empty for no sound of that kind
 [RequireComponent(typeof(Conseraph))]
 public class ConseraphSound : MonoBehaviour
 {
@@ -51,23 +55,81 @@ public class ConseraphSound : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float tollManicMaxVolume = 1f;
 
+    // when he becomes enraged or manic, how many seconds the hearing distance and the volume take to grow to the new numbers.
+    // going back down is immediate.
+    // 0 jumps straight there
+    [Min(0f)]
+    [SerializeField] private float tollRampSeconds = 3f;
+
+    [Header("Manic warning")]
+    // plays while "DIE!!!!!" is on the screen and gets louder as it gets stronger
+    [SerializeField] private AudioClip manicSound;
+
+    [Range(0f, 1f)]
+    [SerializeField] private float manicMaxVolume = 1f;
+
+    // ticked: the sound loops for as long as the words are showing
+    [SerializeField] private bool manicLoopSound = true;
+
+    [Header("Taunt letters")]
+    // plays once for every letter that appears in a taunt (spaces are silent)
+    [SerializeField] private AudioClip tauntLetterSound;
+
+    [Range(0f, 1f)]
+    [SerializeField] private float tauntLetterVolume = 1f;
+
     private Conseraph conseraph;
 
-    // the toll: a 3D source, or null if there is no toll clip
+    // the toll: a 3D source, only there if there is a toll clip
     private AudioSource toll;
+    private bool hasToll;
+
+    private AudioKit.LevelSound manicSoundPlayer;
+    private AudioSource letterSource;
+
+    // the hearing distance and volume in use right now, on their way to the ones for his mode
+    private readonly Ramp rangeRamp = new Ramp();
+    private readonly Ramp volumeRamp = new Ramp();
 
     private void Awake()
     {
         conseraph = GetComponent<Conseraph>();
 
+        manicSoundPlayer = new AudioKit.LevelSound(gameObject, manicSound, manicLoopSound);
+
+        if (tauntLetterSound != null)
+            letterSource = AudioKit.Create2DSource(gameObject, tauntLetterSound, false, 1f);
+
         if (tollClip == null)
         {
             Debug.LogWarning("ConseraphSound has no toll clip, so there is no toll sound.", this);
-            enabled = false;
             return;
         }
 
+        hasToll = true;
         toll = CreateTollSource();
+
+        rangeRamp.Set(tollHearingRange);
+        volumeRamp.Set(tollMaxVolume);
+    }
+
+    private void OnDisable()
+    {
+        manicSoundPlayer.Stop();
+    }
+
+    // how strong the "DIE!!!!!" words are on the screen, 0 to 1: the sound plays while it is above 0 and gets louder with it.
+    // ConseraphWarnings calls this every frame
+    public void SetManicLevel(float level)
+    {
+        manicSoundPlayer.Set(level, manicMaxVolume);
+    }
+
+    // one letter of a taunt appeared
+    public void PlayTauntLetter()
+    {
+        if (letterSource != null)
+            letterSource.PlayOneShot(tauntLetterSound, tauntLetterVolume);
     }
 
     private void Start()
@@ -79,11 +141,15 @@ public class ConseraphSound : MonoBehaviour
             return;
         }
 
-        toll.Play();
+        if (hasToll)
+            toll.Play();
     }
 
     private void Update()
     {
+        if (!hasToll)
+            return;
+
         float distance = conseraph.DistanceToPlayer;
 
         // manic first, then enraged, then normal: each has its own hearing distance and its own volume on top of the player
@@ -100,6 +166,9 @@ public class ConseraphSound : MonoBehaviour
             range = tollEnragedHearingRange;
             maxVolume = tollEnragedMaxVolume;
         }
+
+        range = rangeRamp.Toward(range, tollRampSeconds, Time.deltaTime);
+        maxVolume = volumeRamp.Toward(maxVolume, tollRampSeconds, Time.deltaTime);
 
         float rangeVolume = distance >= range
             ? 0f
@@ -125,5 +194,39 @@ public class ConseraphSound : MonoBehaviour
         source.dopplerLevel = 0f;
 
         return source;
+    }
+
+    // a number that climbs to a higher target over a set time, and drops to a lower one at once
+    private class Ramp
+    {
+        private float current;
+        private float target;
+        private float speed;
+
+        public void Set(float value)
+        {
+            current = value;
+            target = value;
+        }
+
+        public float Toward(float newTarget, float seconds, float deltaTime)
+        {
+            if (newTarget <= current || seconds <= 0f)
+            {
+                Set(newTarget);
+                return current;
+            }
+
+            // the speed is worked out when the target changes, so the whole climb takes the set time
+            if (!Mathf.Approximately(newTarget, target))
+            {
+                target = newTarget;
+                speed = (target - current) / seconds;
+            }
+
+            current = Mathf.MoveTowards(current, target, speed * deltaTime);
+
+            return current;
+        }
     }
 }

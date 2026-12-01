@@ -29,6 +29,14 @@ public struct DeathMessage
 public static class DeathMessages
 {
     // ============================================================
+    // HOW TO ADD, CHANGE AND REMOVE DEATH MESSAGES
+    // ============================================================
+    // the death messages are edited here in the script, not in the Inspector.
+    // to change what a death says, edit its case in Get below.
+    // to add one, add a name in THE NAMES, add a case for it in Get, and make PlayerDeath.PickConseraphDeath return the name.
+    // to remove one, delete its name and its case, and the place in PlayerDeath that returns it
+
+    // ============================================================
     // THE NAMES
     // ============================================================
 

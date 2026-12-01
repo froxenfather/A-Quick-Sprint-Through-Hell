@@ -3,7 +3,9 @@ using UnityEngine;
 
 // which list a room comes from.
 // the first four are what the generator picks from normally, the next four are used inside an up or down section.
-// SafeRooms is only used when a safe room has to be placed (the first room after the chute when the tutorial is off, and safe room goals)
+// SafeRooms is only used when a safe room has to be placed (the first room after the chute when the tutorial is off, and safe room goals).
+// Finale holds the one finale room, which takes a goal safe room's place.
+// Hallway holds the one hallway that comes right before a goal safe room or the finale
 public enum RoomCategory
 {
     Forward,
@@ -14,7 +16,9 @@ public enum RoomCategory
     DownRooms,
     UpReturns,
     DownReturns,
-    SafeRooms
+    SafeRooms,
+    Finale,
+    Hallway
 }
 
 // where the generator is: building the normal level, or inside an up or down section
@@ -78,13 +82,18 @@ public class RoomPlannerSettings
     // how far in front of the previous room's Exit gate the next room's Entry gate goes, so the two door frames touch instead of overlapping
     public float gateDepth;
 
-    // safe room goals (set on RoomChain): once this many rooms have been placed since the last safe room, the next room is a safe room.
+    // safe room goals (set on RoomChain): the door number of the first safe room, counted from the last safe room.
+    // 30 means 29 rooms and then the safe room behind door 30.
     // counted like the Rooms counter: each room counts as its "rooms counted" number, and safe, tutorial and starter rooms don't count.
     // 0 turns goals off, which is the normal chain
     public int safeRoomGoal;
 
     // how many more rooms each goal asks for than the goal before it
     public int safeRoomGoalIncrease;
+
+    // the first stretch whose safe room door would reach this number ends at this door with the finale room instead.
+    // 0 means no finale
+    public int finaleDoor;
 }
 
 // decides which room comes next and where it goes, without spawning anything:
@@ -173,6 +182,8 @@ public class RoomPlanner
     private static readonly RoomCategory[] UpReturnPool = { RoomCategory.UpReturns };
     private static readonly RoomCategory[] DownReturnPool = { RoomCategory.DownReturns };
     private static readonly RoomCategory[] SafePool = { RoomCategory.SafeRooms };
+    private static readonly RoomCategory[] FinalePool = { RoomCategory.Finale };
+    private static readonly RoomCategory[] HallwayPool = { RoomCategory.Hallway };
 
     private readonly RoomPlannerSettings settings;
     private readonly System.Random random;
@@ -200,10 +211,13 @@ public class RoomPlanner
     public int RejectedByClearance { get; private set; }
     public int BacktrackCount { get; private set; }
     public int ForcedCount { get; private set; }
-    public int[] CategoryCounts { get; } = new int[9];
+    public int[] CategoryCounts { get; } = new int[11];
 
-    // how many times the goal safe room that is due now has failed to fit (0 again once it is placed)
-    private int safeRoomMisses;
+    // true once the finale room has been placed, which is the end of the chain
+    public bool FinalePlaced { get; private set; }
+
+    // how many times the goal room that is due now has failed to fit (0 again once it is placed)
+    private int goalRoomMisses;
 
     // the same three reasons, for the search that is running right now (used in the warning when a room has to be forced)
     private int searchPrevious;
@@ -218,7 +232,7 @@ public class RoomPlanner
         this.startRotation = startRotation;
 
         if (settings.safeRoomGoal > 0 && !HasUsable(RoomCategory.SafeRooms))
-            Debug.LogWarning("Safe room goals are on, but the Safe Rooms list has no room with a weight above 0, so no safe room can ever be forced.");
+            Debug.LogError("Safe room goals are on, but the Safe Rooms list has no room with a weight above 0, so no safe room (and no finale) can ever be placed. Add a room to Safe Rooms.");
     }
 
     // true if the normal level has at least one room it could pick
@@ -308,9 +322,9 @@ public class RoomPlanner
                 return true;
             }
 
-            // a goal safe room that doesn't fit: taking rooms back lets a different one lead up to it, but only so many times,
+            // a goal room (safe room or finale) or its hallway that doesn't fit: taking rooms back lets a different one lead up to it, but only so many times,
             // or it could swap the same couple of rooms for ever and never get there. after that it is placed anyway, so it always arrives
-            if (SafeRoomDue && ++safeRoomMisses > settings.maxBacktracks)
+            if ((GoalDue || HallwayDue) && ++goalRoomMisses > settings.maxBacktracks)
                 return TryForce(out planned);
 
             // nothing fits: take the last room back and try something else there
@@ -384,6 +398,20 @@ public class RoomPlanner
 
         planned = Commit(forcedCandidate, state, true);
         return true;
+    }
+
+    // how many rooms the oldest one overlaps, for Simulate Rooms to count before it forgets it
+    public int CountOverlapsWithOldest()
+    {
+        int overlaps = 0;
+
+        for (int i = 1; i < records.Count; i++)
+        {
+            if (RecordsOverlap(records[0], records[i], i == 1))
+                overlaps++;
+        }
+
+        return overlaps;
     }
 
     // forgets the oldest room, because RoomChain deleted it behind the player
@@ -463,17 +491,18 @@ public class RoomPlanner
         }
     }
 
-    // the state after a room from this list is placed
-    private ChainState NextState(ChainState state, RoomCategory category)
+    // the state after a room from this list is placed.
+    // longestSection is the most rooms a section starting here may last
+    private ChainState NextState(ChainState state, RoomCategory category, int longestSection)
     {
         if (state.mode == ChainMode.Level)
         {
             // a transition room starts a section, and rolls how many rooms it lasts
             if (category == RoomCategory.UpTransitions)
-                return new ChainState { mode = ChainMode.Up, roomsLeft = RollSectionLength() };
+                return new ChainState { mode = ChainMode.Up, roomsLeft = RollSectionLength(longestSection) };
 
             if (category == RoomCategory.DownTransitions)
-                return new ChainState { mode = ChainMode.Down, roomsLeft = RollSectionLength() };
+                return new ChainState { mode = ChainMode.Down, roomsLeft = RollSectionLength(longestSection) };
 
             return state;
         }
@@ -485,9 +514,9 @@ public class RoomPlanner
         return new ChainState { mode = ChainMode.Level, roomsLeft = 0 };
     }
 
-    private int RollSectionLength()
+    private int RollSectionLength(int longest)
     {
-        return random.Next(settings.sectionRoomsMin, settings.sectionRoomsMax + 1);
+        return random.Next(settings.sectionRoomsMin, longest + 1);
     }
 
     private static bool IsUsable(RoomEntry entry)
@@ -527,45 +556,202 @@ public class RoomPlanner
     // SAFE ROOM GOALS (only when settings.safeRoomGoal is above 0)
     // ============================================================
 
-    // how many rooms the goal asks for after this many goal safe rooms: the first goal, plus the increase for each one
-    private int GoalAfter(int goalSafeRooms)
+    private bool GoalsOn => settings.safeRoomGoal > 0 && HasUsable(RoomCategory.SafeRooms);
+
+    // the door number the stretch after this many goal safe rooms would end on, if there were no finale
+    private int PlainGoalDoor(int goalSafeRooms)
     {
         return settings.safeRoomGoal + settings.safeRoomGoalIncrease * goalSafeRooms;
     }
 
-    // true when the next room has to be a safe room, because the goal has been reached.
+    // true if that stretch ends with the finale instead of a safe room, because its door would reach the finale door.
+    // with no finale room set, safe rooms just carry on
+    private bool IsFinaleStretch(int goalSafeRooms)
+    {
+        return settings.finaleDoor > 0 && HasUsable(RoomCategory.Finale) && PlainGoalDoor(goalSafeRooms) >= settings.finaleDoor;
+    }
+
+    // how many counted rooms come before the goal door: door 30 has 29 rooms in front of it.
+    // never less than 1, or one safe room would follow another for ever
+    private int RoomsBeforeGoal(int goalSafeRooms)
+    {
+        int door = IsFinaleStretch(goalSafeRooms) ? settings.finaleDoor : PlainGoalDoor(goalSafeRooms);
+
+        return Mathf.Max(1, door - 1);
+    }
+
+    // how many more counted rooms fit before the goal door
+    private int RoomsToGo()
+    {
+        if (records.Count == 0)
+            return RoomsBeforeGoal(0);
+
+        Record last = records[records.Count - 1];
+
+        return RoomsBeforeGoal(last.safeGoalsPlaced) - last.roomsSinceSafe;
+    }
+
+    private bool HallwayOn => HasUsable(RoomCategory.Hallway);
+
+    // how many counted rooms in front of the goal door are kept for the hallway
+    private int HallwayCount => HallwayOn ? CheapestCount(RoomCategory.Hallway) : 0;
+
+    // true when the next room has to be the goal room (a safe room, or the finale):
+    // right after the hallway, or with no hallway set, once the goal has been reached.
     // never in the middle of an up or down section: the section is finished first, so the level comes back to its own height
-    private bool SafeRoomDue
+    private bool GoalDue
     {
         get
         {
-            if (settings.safeRoomGoal <= 0 || records.Count == 0 || !HasUsable(RoomCategory.SafeRooms))
+            if (!GoalsOn || records.Count == 0)
                 return false;
 
             Record last = records[records.Count - 1];
 
-            return last.stateAfter.mode == ChainMode.Level && last.roomsSinceSafe >= GoalAfter(last.safeGoalsPlaced);
+            if (last.stateAfter.mode != ChainMode.Level)
+                return false;
+
+            return HallwayOn ? last.category == RoomCategory.Hallway : RoomsToGo() <= 0;
         }
     }
 
-    // the lists the next room may come from: only the safe rooms when one is due, the usual ones otherwise
-    private RoomCategory[] NextPool(ChainState state)
+    // true when the next room has to be the hallway, because only its place is left in front of the goal door
+    private bool HallwayDue
     {
-        return SafeRoomDue ? SafePool : PoolFor(state);
+        get
+        {
+            if (!GoalsOn || !HallwayOn || records.Count == 0)
+                return false;
+
+            Record last = records[records.Count - 1];
+
+            return last.category != RoomCategory.Hallway && last.stateAfter.mode == ChainMode.Level && RoomsToGo() <= HallwayCount;
+        }
     }
 
-    // close to a goal, a room that counts as several could jump past it (a 3-room with 1 to go).
-    // so those are dropped, as long as something else is left to pick
-    private void DropRoomsThatOvershootTheGoal()
+    // the list the goal room comes from
+    private RoomCategory[] GoalPool => IsFinaleStretch(records[records.Count - 1].safeGoalsPlaced) ? FinalePool : SafePool;
+
+    // the lists the next room may come from: only the goal room or its hallway when one is due, the usual ones otherwise
+    private RoomCategory[] NextPool(ChainState state)
     {
-        if (settings.safeRoomGoal <= 0 || records.Count == 0 || SafeRoomDue)
+        if (GoalDue)
+            return GoalPool;
+
+        return HallwayDue ? HallwayPool : PoolFor(state);
+    }
+
+    // true if a safe room (or the finale) would fit after this hallway, so the two are only placed as a pair
+    private bool GoalRoomFitsAfter(Candidate hallway)
+    {
+        RoomCategory category = GoalPool[0];
+        RoomEntry[] list = settings.lists[(int)category];
+
+        // the hallway is put at the end of the chain just long enough to test against
+        Record test = new Record();
+        SetShape(test, hallway);
+        records.Add(test);
+
+        GetTarget(out Vector3 position, out Quaternion rotation);
+
+        bool fits = false;
+
+        foreach (RoomEntry entry in list)
+        {
+            if (fits || !IsUsable(entry) || GetBlueprint(entry.room) == null)
+                continue;
+
+            RoomBlueprint blueprint = GetBlueprint(entry.room);
+            bool plainAllowed = !entry.room.CanMirror || settings.mirrorChance < 1f;
+            bool mirrorAllowed = entry.room.CanMirror && settings.mirrorChance > 0f;
+
+            fits = (plainAllowed && GetBlockReason(MakeCandidate(entry, category, blueprint, false, 1f, position, rotation), rotation) == BlockReason.None)
+                || (mirrorAllowed && GetBlockReason(MakeCandidate(entry, category, blueprint, true, 1f, position, rotation), rotation) == BlockReason.None);
+        }
+
+        records.RemoveAt(records.Count - 1);
+
+        return fits;
+    }
+
+    private static bool IsTransition(RoomCategory category)
+    {
+        return category == RoomCategory.UpTransitions || category == RoomCategory.DownTransitions;
+    }
+
+    // the smallest "rooms counted" number in a list
+    private int CheapestCount(RoomCategory category)
+    {
+        int cheapest = int.MaxValue;
+        RoomEntry[] list = settings.lists[(int)category];
+
+        if (list != null)
+        {
+            foreach (RoomEntry entry in list)
+            {
+                if (IsUsable(entry))
+                    cheapest = Mathf.Min(cheapest, Mathf.Max(1, entry.roomsCounted));
+            }
+        }
+
+        return cheapest == int.MaxValue ? 1 : cheapest;
+    }
+
+    // the fewest counted rooms that still have to follow a room from this list: the rest of its up or down section, and the way back
+    private int CountStillNeededAfter(RoomCategory category, ChainState state)
+    {
+        if (state.mode == ChainMode.Level)
+        {
+            if (category == RoomCategory.UpTransitions)
+                return settings.sectionRoomsMin * CheapestCount(RoomCategory.UpRooms) + CheapestCount(RoomCategory.UpReturns);
+
+            if (category == RoomCategory.DownTransitions)
+                return settings.sectionRoomsMin * CheapestCount(RoomCategory.DownRooms) + CheapestCount(RoomCategory.DownReturns);
+
+            return 0;
+        }
+
+        // the return itself ends the section
+        if (state.roomsLeft <= 0)
+            return 0;
+
+        bool up = state.mode == ChainMode.Up;
+
+        return (state.roomsLeft - 1) * CheapestCount(up ? RoomCategory.UpRooms : RoomCategory.DownRooms)
+            + CheapestCount(up ? RoomCategory.UpReturns : RoomCategory.DownReturns);
+    }
+
+    // true if this room, and everything that has to follow it, still ends in front of the goal door
+    private bool FitsBeforeGoal(RoomEntry entry, RoomCategory category, ChainState state)
+    {
+        return Mathf.Max(1, entry.roomsCounted) + CountStillNeededAfter(category, state) <= RoomsToGo() - HallwayCount;
+    }
+
+    // the longest an up or down section starting with this transition may last and still finish in front of the goal door
+    private int LongestSection(RoomEntry entry, RoomCategory category)
+    {
+        if (!GoalsOn || !IsTransition(category))
+            return settings.sectionRoomsMax;
+
+        bool up = category == RoomCategory.UpTransitions;
+        int spare = RoomsToGo() - HallwayCount - Mathf.Max(1, entry.roomsCounted) - CheapestCount(up ? RoomCategory.UpReturns : RoomCategory.DownReturns);
+        int fits = spare / CheapestCount(up ? RoomCategory.UpRooms : RoomCategory.DownRooms);
+
+        return Mathf.Clamp(fits, settings.sectionRoomsMin, settings.sectionRoomsMax);
+    }
+
+    // close to a goal, some rooms would push the goal room past its door.
+    // an up or down section that can't finish in time is never started.
+    // anything else that would jump past it (a 3-room with 1 to go) is dropped, as long as something else is left to pick
+    private void DropRoomsThatOvershootTheGoal(ChainState state)
+    {
+        if (!GoalsOn || GoalDue || HallwayDue)
             return;
 
-        Record last = records[records.Count - 1];
-        int toGo = GoalAfter(last.safeGoalsPlaced) - last.roomsSinceSafe;
+        candidates.RemoveAll(candidate => IsTransition(candidate.category) && !FitsBeforeGoal(candidate.entry, candidate.category, state));
 
-        if (candidates.Exists(candidate => Mathf.Max(1, candidate.entry.roomsCounted) <= toGo))
-            candidates.RemoveAll(candidate => Mathf.Max(1, candidate.entry.roomsCounted) > toGo);
+        if (candidates.Exists(candidate => FitsBeforeGoal(candidate.entry, candidate.category, state)))
+            candidates.RemoveAll(candidate => !FitsBeforeGoal(candidate.entry, candidate.category, state));
     }
 
     // ============================================================
@@ -585,7 +771,11 @@ public class RoomPlanner
             AddListCandidates(category, position, rotation);
         }
 
-        DropRoomsThatOvershootTheGoal();
+        // a hallway is only a choice if the goal room fits after it
+        if (HallwayDue)
+            candidates.RemoveAll(candidate => !GoalRoomFitsAfter(candidate));
+
+        DropRoomsThatOvershootTheGoal(state);
     }
 
     // every usable room in one list, plain and mirrored, added as a candidate if it fits
@@ -803,12 +993,12 @@ public class RoomPlanner
     // makes the candidate a real room in the list, and works out the state after it
     private PlannedRoom Commit(Candidate candidate, ChainState state, bool forced, bool countsTowardGoal = true)
     {
-        Matrix4x4 exitWorld = candidate.matrix * candidate.blueprint.exitMatrix;
-
         // for safe room goals, worked out before this room is added.
         // a safe room starts the count again, and one placed because the goal was reached raises the next goal
         bool isSafeRoom = candidate.category == RoomCategory.SafeRooms || candidate.entry.room.IsSafeRoom;
-        bool isGoalSafeRoom = isSafeRoom && SafeRoomDue;
+        bool isFinale = candidate.category == RoomCategory.Finale;
+        bool isGoalSafeRoom = isSafeRoom && !isFinale && GoalDue;
+        int longestSection = LongestSection(candidate.entry, candidate.category);
         int sinceSafe = records.Count > 0 ? records[records.Count - 1].roomsSinceSafe : 0;
         int goalsPlaced = records.Count > 0 ? records[records.Count - 1].safeGoalsPlaced : 0;
 
@@ -817,25 +1007,21 @@ public class RoomPlanner
         record.category = candidate.category;
         record.mirror = candidate.mirror;
 
-        // a goal safe room is guaranteed, so backtracking never takes it back
-        record.forced = forced || isGoalSafeRoom;
+        // a goal safe room, the finale and the hallway before them are guaranteed, so backtracking never takes them back
+        record.forced = forced || isGoalSafeRoom || isFinale || candidate.category == RoomCategory.Hallway;
 
         record.roomsSinceSafe = isSafeRoom ? 0 : sinceSafe + (countsTowardGoal ? Mathf.Max(1, candidate.entry.roomsCounted) : 0);
         record.safeGoalsPlaced = goalsPlaced + (isGoalSafeRoom ? 1 : 0);
 
-        if (isGoalSafeRoom)
-            safeRoomMisses = 0;
-        record.boxes = candidate.boxes;
-        record.boundsCenter = candidate.boundsCenter;
-        record.boundsRadius = candidate.blueprint.boundsRadius;
-        record.exitPosition = exitWorld.MultiplyPoint3x4(Vector3.zero);
+        if (isGoalSafeRoom || isFinale)
+            goalRoomMisses = 0;
 
-        // the same direction RoomGate.WorldRotation gives for a spawned gate
-        record.exitRotation = Quaternion.LookRotation(
-            exitWorld.MultiplyVector(Vector3.forward).normalized,
-            exitWorld.MultiplyVector(Vector3.up).normalized);
+        if (isFinale)
+            FinalePlaced = true;
 
-        record.stateAfter = NextState(state, candidate.category);
+        SetShape(record, candidate);
+
+        record.stateAfter = NextState(state, candidate.category, longestSection);
 
         records.Add(record);
         CategoryCounts[(int)candidate.category]++;
@@ -853,6 +1039,22 @@ public class RoomPlanner
         return planned;
     }
 
+    // where a placed room is: its footprint, and where its Exit gate ends up
+    private void SetShape(Record record, Candidate candidate)
+    {
+        Matrix4x4 exitWorld = candidate.matrix * candidate.blueprint.exitMatrix;
+
+        record.boxes = candidate.boxes;
+        record.boundsCenter = candidate.boundsCenter;
+        record.boundsRadius = candidate.blueprint.boundsRadius;
+        record.exitPosition = exitWorld.MultiplyPoint3x4(Vector3.zero);
+
+        // the same direction RoomGate.WorldRotation gives for a spawned gate
+        record.exitRotation = Quaternion.LookRotation(
+            exitWorld.MultiplyVector(Vector3.forward).normalized,
+            exitWorld.MultiplyVector(Vector3.up).normalized);
+    }
+
     // the last resort: place the most likely room for this state, even though it overlaps something
     private bool TryForce(out PlannedRoom planned)
     {
@@ -863,6 +1065,7 @@ public class RoomPlanner
 
         RoomEntry best = null;
         RoomCategory bestCategory = RoomCategory.Forward;
+        bool bestFits = false;
 
         foreach (RoomCategory category in NextPool(state))
         {
@@ -873,10 +1076,17 @@ public class RoomPlanner
 
             foreach (RoomEntry entry in list)
             {
-                if (IsUsable(entry) && (best == null || entry.weight > best.weight) && GetBlueprint(entry.room) != null)
+                if (!IsUsable(entry) || GetBlueprint(entry.room) == null)
+                    continue;
+
+                // a room that keeps the goal room on its door beats a heavier one that doesn't
+                bool fits = !GoalsOn || GoalDue || HallwayDue || FitsBeforeGoal(entry, category, state);
+
+                if (best == null || (fits && !bestFits) || (fits == bestFits && entry.weight > best.weight))
                 {
                     best = entry;
                     bestCategory = category;
+                    bestFits = fits;
                 }
             }
         }

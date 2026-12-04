@@ -13779,6 +13779,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 407
   m_Size: {x: 20, y: 20, z: 20}
   m_LocalCenter: {x: 0, y: 0, z: 0}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -13972,6 +13973,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Room
   canMirror: 1
+  isSafeRoom: 0
+  tutorialMessage: 
+  tutorialUI: {fileID: 0}
 --- !u!1001 &80289548961912782
 PrefabInstance:
   m_ObjectHideFlags: 0

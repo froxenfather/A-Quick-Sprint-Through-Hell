@@ -873,7 +873,7 @@ MonoBehaviour:
   - room: {fileID: 5648782931419823011, guid: aa074e4d9dee66b48bfd58b0d685a4e0, type: 3}
     weight: 1
     roomsCounted: 1
-  roomsToFirstSafeRoom: 10
+  roomsToFirstSafeRoom: 0
   extraRoomsPerSafeRoom: 5
   finaleDoor: 100
   finaleRoom: {fileID: 0}
@@ -903,7 +903,7 @@ MonoBehaviour:
   - room: {fileID: 5067064258449662214, guid: 4a935d1a15509104085023523baaf937, type: 3}
     weight: 0.7
     roomsCounted: 1
-  - room: {fileID: 2353999934351408152, guid: e0b28be0bf04f3b46b550d9d097c6054, type: 3}
+  - room: {fileID: 2353999934351408152, guid: b17de3089c1bb1a46ba2f82852511a8f, type: 3}
     weight: 1
     roomsCounted: 1
   - room: {fileID: 1688619471128331407, guid: db61a1389835ea8419aa2672c550a6de, type: 3}

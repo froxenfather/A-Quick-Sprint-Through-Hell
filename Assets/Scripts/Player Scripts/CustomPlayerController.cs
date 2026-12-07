@@ -664,7 +664,7 @@ public class CustomPlayerController : MonoBehaviour
         // magnitude = 1
         moveInput = input.normalized;
         // normalizing the direction keeps speed precise!
-        sprinting = keyboard.leftShiftKey.isPressed || mouse.rightButton.isPressed;
+        sprinting = keyboard.ctrlKey.isPressed || mouse.rightButton.isPressed;
 
         // queue jump here so FixedUpdate cannot miss a single-frame key press
         if (keyboard.spaceKey.wasPressedThisFrame)
@@ -684,9 +684,9 @@ public class CustomPlayerController : MonoBehaviour
             dashQueued = true;
 
         // Ctrl and C do the same thing as the mouse's back button
-        slideHeld = mouse.backButton.isPressed || keyboard.ctrlKey.isPressed || keyboard.cKey.isPressed;
+        slideHeld = mouse.backButton.isPressed || keyboard.leftShiftKey.isPressed || keyboard.cKey.isPressed;
 
-        if (mouse.backButton.wasPressedThisFrame || keyboard.ctrlKey.wasPressedThisFrame || keyboard.cKey.wasPressedThisFrame)
+        if (mouse.backButton.wasPressedThisFrame || keyboard.leftShiftKey.wasPressedThisFrame || keyboard.cKey.wasPressedThisFrame)
             slideQueued = true;
     }
 

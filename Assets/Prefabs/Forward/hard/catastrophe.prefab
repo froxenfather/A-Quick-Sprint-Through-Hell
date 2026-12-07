@@ -14566,6 +14566,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &128215085590033702
 GameObject:
   m_ObjectHideFlags: 0
@@ -19897,6 +19898,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &386477160625055940
 GameObject:
   m_ObjectHideFlags: 0
@@ -20486,6 +20488,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &394854089496742128
 GameObject:
   m_ObjectHideFlags: 0
@@ -23489,6 +23492,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &592046488201219590
 GameObject:
   m_ObjectHideFlags: 0
@@ -23914,6 +23918,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &648358996597187499
 GameObject:
   m_ObjectHideFlags: 0
@@ -31823,6 +31828,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &790548948930647272
 GameObject:
   m_ObjectHideFlags: 0
@@ -34523,6 +34529,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &871112517918531235
 GameObject:
   m_ObjectHideFlags: 0
@@ -49195,6 +49202,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &942099792294195747
 GameObject:
   m_ObjectHideFlags: 0
@@ -52232,6 +52240,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &1122015577665393274
 GameObject:
   m_ObjectHideFlags: 0
@@ -57510,6 +57519,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &1216247207791991045
 GameObject:
   m_ObjectHideFlags: 0
@@ -58147,6 +58157,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &1522719172610394854
 GameObject:
   m_ObjectHideFlags: 0
@@ -67043,6 +67054,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &2546659833208772112
 GameObject:
   m_ObjectHideFlags: 0
@@ -75005,6 +75017,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &2754336424121126261
 GameObject:
   m_ObjectHideFlags: 0
@@ -77599,6 +77612,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &2820298976322616464
 GameObject:
   m_ObjectHideFlags: 0
@@ -80352,6 +80366,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3183504426385311694
 GameObject:
   m_ObjectHideFlags: 0
@@ -80777,6 +80792,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3228639270700589157
 GameObject:
   m_ObjectHideFlags: 0
@@ -81255,6 +81271,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3320406754642603304
 GameObject:
   m_ObjectHideFlags: 0
@@ -83902,6 +83919,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3382206669536222591
 GameObject:
   m_ObjectHideFlags: 0
@@ -86549,6 +86567,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3417248065011441604
 GameObject:
   m_ObjectHideFlags: 0
@@ -89143,6 +89162,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3433478984801275933
 GameObject:
   m_ObjectHideFlags: 0
@@ -91790,6 +91810,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3620613991640184636
 GameObject:
   m_ObjectHideFlags: 0
@@ -106356,6 +106377,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3647462706856123488
 GameObject:
   m_ObjectHideFlags: 0
@@ -109003,6 +109025,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3760459097911375057
 GameObject:
   m_ObjectHideFlags: 0
@@ -109375,6 +109398,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3799505836508098761
 GameObject:
   m_ObjectHideFlags: 0
@@ -112325,6 +112349,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3819624821823256204
 GameObject:
   m_ObjectHideFlags: 0
@@ -114972,6 +114997,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3898112080065174233
 GameObject:
   m_ObjectHideFlags: 0
@@ -127606,6 +127632,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &4698338659908609703
 GameObject:
   m_ObjectHideFlags: 0
@@ -130253,6 +130280,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &4768420263356216033
 GameObject:
   m_ObjectHideFlags: 0
@@ -133362,6 +133390,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &4925695608006061320
 GameObject:
   m_ObjectHideFlags: 0
@@ -138746,6 +138775,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &5051878333615764423
 GameObject:
   m_ObjectHideFlags: 0
@@ -141393,6 +141423,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &5182665722514917054
 GameObject:
   m_ObjectHideFlags: 0
@@ -147236,6 +147267,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &5482602594683991872
 GameObject:
   m_ObjectHideFlags: 0
@@ -150828,6 +150860,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &5640013636627515637
 GameObject:
   m_ObjectHideFlags: 0
@@ -153603,6 +153636,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Room
   canMirror: 1
+  isSafeRoom: 0
+  tutorialMessage: 
+  tutorialUI: {fileID: 0}
 --- !u!1 &5773705530926769506
 GameObject:
   m_ObjectHideFlags: 0
@@ -161353,6 +161389,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &5940030186524154184
 GameObject:
   m_ObjectHideFlags: 0
@@ -164000,6 +164037,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &6072775628699276598
 GameObject:
   m_ObjectHideFlags: 0
@@ -166925,6 +166963,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &6085059928750327831
 GameObject:
   m_ObjectHideFlags: 0
@@ -172824,6 +172863,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &6600404843013229854
 GameObject:
   m_ObjectHideFlags: 0
@@ -178921,6 +178961,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &7085950640602889743
 GameObject:
   m_ObjectHideFlags: 0
@@ -181568,6 +181609,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &7117631703482802999
 GameObject:
   m_ObjectHideFlags: 0
@@ -184162,6 +184204,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &7299557710112305030
 GameObject:
   m_ObjectHideFlags: 0
@@ -194808,6 +194851,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &7636521046879825794
 GameObject:
   m_ObjectHideFlags: 0
@@ -197455,6 +197499,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &7794901483267638030
 GameObject:
   m_ObjectHideFlags: 0
@@ -198264,6 +198309,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &7971888569649468638
 GameObject:
   m_ObjectHideFlags: 0
@@ -200911,6 +200957,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8043085809782688734
 GameObject:
   m_ObjectHideFlags: 0
@@ -206439,6 +206486,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8090360008375163231
 GameObject:
   m_ObjectHideFlags: 0
@@ -209033,6 +209081,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8101462671670455874
 GameObject:
   m_ObjectHideFlags: 0
@@ -223599,6 +223648,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8114445265814957704
 GameObject:
   m_ObjectHideFlags: 0
@@ -226709,6 +226759,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8444258901150139188
 GameObject:
   m_ObjectHideFlags: 0
@@ -229303,6 +229354,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8470790448704160813
 GameObject:
   m_ObjectHideFlags: 0
@@ -239962,6 +240014,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8602701303197435662
 GameObject:
   m_ObjectHideFlags: 0
@@ -243071,6 +243124,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8750066834189933717
 GameObject:
   m_ObjectHideFlags: 0
@@ -249089,6 +249143,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8959644330157965554
 GameObject:
   m_ObjectHideFlags: 0
@@ -251683,6 +251738,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8982180791324388098
 GameObject:
   m_ObjectHideFlags: 0

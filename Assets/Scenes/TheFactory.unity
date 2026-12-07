@@ -267,7 +267,7 @@ MonoBehaviour:
   slowdownRate: 100
   startDistanceBelow: 1500
   fadeSeconds: 1
-  enragedEnabled: 1
+  enragedEnabled: 0
   enragedStartSpeed: 1
   enragedSpeedStep: 1
   enragedStepSeconds: 0.1
@@ -895,6 +895,9 @@ MonoBehaviour:
   - room: {fileID: 7430873297325719277, guid: f92bf30208f34fd4da64e5be9701f9aa, type: 3}
     weight: 1
     roomsCounted: 1
+  - room: {fileID: 3041071254683923882, guid: 5872798cbef28c749b2ca0ae68adb6f7, type: 3}
+    weight: 1
+    roomsCounted: 1
   turnRooms:
   - room: {fileID: 8568710699704201034, guid: 20e7de4d79338f04b8b0ba5e42ee4f1f, type: 3}
     weight: 1
@@ -1285,13 +1288,13 @@ MonoBehaviour:
   allowWASD: 1
   walkSpeed: 12
   sprintSpeed: 25
-  groundAccel: 100
+  groundAccel: 50
   groundOverspeedDecel: 30
   groundFriction: 200
   landingGrace: 0.04
   jumpVelocity: 25
   gravity: 60
-  airControl: 50
+  airControl: 100
   maxAirSpeed: 20
   airOverspeedDecel: 15
   coyoteTime: 0.3

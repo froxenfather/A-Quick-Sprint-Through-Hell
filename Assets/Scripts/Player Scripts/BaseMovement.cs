@@ -64,7 +64,7 @@ public class PlayerMovement : MonoBehaviour
         if (Keyboard.current.spaceKey.wasPressedThisFrame)
             jumpPressed = true;
 
-        sprinting = Keyboard.current.leftShiftKey.isPressed;
+        sprinting = Keyboard.current.ctrlKey.isPressed;
 
         moveInput = moveInput.normalized;
     }

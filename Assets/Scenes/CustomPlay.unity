@@ -6625,6 +6625,16 @@ MonoBehaviour:
   enragedSpeedStep: 1
   enragedStepSeconds: 0.2
   redFadeSeconds: 1
+  rageIntensity: 1
+  parryEnabled: 1
+  parryMinSpeed: 26
+  lookToleranceDegrees: 20
+  dashToleranceDegrees: 25
+  parryGraceSeconds: 0.5
+  knockbackSeconds: 1
+  knockbackMultiplier: 1
+  parrySound: {fileID: 0}
+  parryVolume: 1
   currentSpeed: 0
   distanceToPlayer: 0
 --- !u!135 &1672725485

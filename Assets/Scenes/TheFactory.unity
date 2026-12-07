@@ -957,6 +957,9 @@ MonoBehaviour:
   - room: {fileID: 4436146076094250767, guid: d994e54b8c7c40b46ac52e074b718f2b, type: 3}
     weight: 1
     roomsCounted: 1
+  - room: {fileID: 3041071254683923882, guid: 5872798cbef28c749b2ca0ae68adb6f7, type: 3}
+    weight: 1
+    roomsCounted: 1
   turnRooms:
   - room: {fileID: 8568710699704201034, guid: 20e7de4d79338f04b8b0ba5e42ee4f1f, type: 3}
     weight: 1

@@ -414,9 +414,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManicWarning
   roomChain: {fileID: 386516196}
-  chaseMessage: here it comes...
+  chaseMessage: here i come...
   chaseFont: {fileID: 11400000, guid: 58d50c9a97c4467498b345436472d02f, type: 2}
-  chaseFontSize: 70
+  chaseFontSize: 60
   chaseTextColor: {r: 1, g: 0.04, b: 0.04, a: 1}
   chaseOutlineColor: {r: 0, g: 0, b: 0, a: 1}
   chaseOutlineThickness: 0.2
@@ -426,7 +426,7 @@ MonoBehaviour:
   chaseFadeOutSeconds: 1.5
   chaseJitterPixels: 6
   chaseJitterChangesPerSecond: 16
-  closeTauntCooldownSeconds: 10
+  closeTauntCooldownSeconds: 15
   enragedTauntCooldownSeconds: 15
   enragedTauntSpeedMultiplier: 3
   tauntHoldSeconds: 1
@@ -1032,7 +1032,7 @@ MonoBehaviour:
   dripsPerRoom: 0.0015
   mostWearAdded: 1
   debugMode: 0
-  debugTimerSeconds: 100000
+  debugTimerSeconds: 5
   drawFootprints: 0
   showGateGizmos: 0
   simulateRooms: 2000

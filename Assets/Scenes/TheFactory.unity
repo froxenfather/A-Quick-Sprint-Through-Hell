@@ -271,7 +271,7 @@ MonoBehaviour:
   catchUpDistance: 150
   closeDistance: 60
   normalSpeed: 25
-  closeSpeed: 15
+  closeSpeed: 20
   catchUpGrowth: 1
   maxCatchUpSpeed: 80
   acceleration: 20
@@ -986,6 +986,8 @@ MonoBehaviour:
   sectionRoomsMax: 3
   seed: 0
   mirrorChance: 0.5
+  weightLostWhenPlaced: 0.9
+  weightRegainedPerRoom: 0.03
   gateDepth: 1
   exitClearanceSize: {x: 30, y: 30, z: 30}
   gateTolerance: 4
@@ -1001,7 +1003,7 @@ MonoBehaviour:
   sealRoomsBehind: 1
   sealDistance: 2
   debugMode: 0
-  debugTimerSeconds: 5
+  debugTimerSeconds: 100000
   drawFootprints: 0
   showGateGizmos: 0
   simulateRooms: 2000
@@ -1341,7 +1343,86 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c1900b5aff785c4ab3a0b5194a4c0b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomPlayerController
-  allowWASD: 1
+  forwardKeys:
+    first:
+      key: 37
+      mouse: 0
+    second:
+      key: 63
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  leftKeys:
+    first:
+      key: 15
+      mouse: 0
+    second:
+      key: 61
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  rightKeys:
+    first:
+      key: 18
+      mouse: 0
+    second:
+      key: 62
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  backKeys:
+    first:
+      key: 33
+      mouse: 0
+    second:
+      key: 64
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  sprintKeys:
+    first:
+      key: 51
+      mouse: 0
+    second:
+      key: 0
+      mouse: 2
+    third:
+      key: 0
+      mouse: 0
+  jumpKeys:
+    first:
+      key: 1
+      mouse: 0
+    second:
+      key: 0
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  slideKeys:
+    first:
+      key: 55
+      mouse: 0
+    second:
+      key: 17
+      mouse: 0
+    third:
+      key: 0
+      mouse: 4
+  dashKeys:
+    first:
+      key: 19
+      mouse: 0
+    second:
+      key: 0
+      mouse: 1
+    third:
+      key: 0
+      mouse: 5
   walkSpeed: 12
   sprintSpeed: 25
   groundAccel: 100

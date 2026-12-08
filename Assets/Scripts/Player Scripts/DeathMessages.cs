@@ -22,43 +22,26 @@ public struct DeathMessage
     }
 }
 
-// everything the death screen says, found by the NAME of the death.
-// PlayerDeath works out which death happened and calls Get with its name.
 // to add a death: add a name below, add a case for it in Get, and make PlayerDeath.PickConseraphDeath return the name when it should happen.
 // the titles, tips and colors are not in the Inspector, change them here
 public static class DeathMessages
 {
-    // ============================================================
-    // HOW TO ADD, CHANGE AND REMOVE DEATH MESSAGES
-    // ============================================================
-    // the death messages are edited here in the script, not in the Inspector.
-    // to change what a death says, edit its case in Get below.
-    // to add one, add a name in THE NAMES, add a case for it in Get, and make PlayerDeath.PickConseraphDeath return the name.
-    // to remove one, delete its name and its case, and the place in PlayerDeath that returns it
+ 
 
-    // ============================================================
-    // THE NAMES
-    // ============================================================
-
-    public const string Void = "Void";                 // lost to the void ("Let Go")
-    public const string Mania = "Mania";               // killed by Conseraph while he is manic
-    public const string Parried10 = "Parried10";       // killed by him after parrying him 10 times or more
-    public const string Parried5 = "Parried5";         // 5 times or more
-    public const string Parried1 = "Parried1";         // at least once
-    public const string Enraged = "Enraged";           // killed by him while he was enraged, never parried
-    public const string Singed = "Singed";             // killed by him while singed
-    public const string Normal = "Normal";             // killed by him, nothing special
-
-    // ============================================================
-    // THE COLORS
-    // ============================================================
-
+    public const string Void = "Void";                 
+    public const string Mania = "Mania";               
+    public const string Parried10 = "Parried10";       
+    public const string Parried8 = "Parried8";
+    public const string Parried5 = "Parried5";         
+    public const string Parried3 = "Parried3";
+    public const string Parried1 = "Parried1";         
+    public const string Enraged = "Enraged";           
+    public const string Singed = "Singed";             
+    public const string Normal = "Normal";           
+    
     private static readonly Color Red = Color.red;
     private static readonly Color Purple = new Color(0.6f, 0.2f, 1f);
-
-    // ============================================================
-    // THE MESSAGES
-    // ============================================================
+    
 
     public static DeathMessage Get(string deathName)
     {
@@ -81,27 +64,39 @@ public static class DeathMessages
 
             case Parried10:
                 return new DeathMessage(
-                    "YOU LITTLE SHIT",
+                    "STAY DEAD THIS TIME",
                     Red,
-                    "EVERY DENIAL MAKES ME ENJOY THIS MORE. GIVE IN OR ILL TEAR YOUR SOUL OUT.");
+                    "YOUR STRUGGLE MAKES ME ENJOY THIS MORE");
+
+            case Parried8:
+                return new DeathMessage(
+                    "SILENCE",
+                    Red,
+                    "does your heart not grow heavy with the weight of your sins");
 
             case Parried5:
                 return new DeathMessage(
-                    "You Are No Match For Me",
+                    "You little rat.",
                     Red,
-                    "Why do you fight this? Just give in! Stop it.");
+                    "there is such little use in fighting this");
+
+            case Parried3:
+                return new DeathMessage(
+                    "Conseraph is SICK of you",
+                    Red,
+                    "do you think you are clever");
 
             case Parried1:
                 return new DeathMessage(
                     "Conseraph Killed You.",
                     Red,
-                    "You think yourself clever don't you? :D");
+                    "...how");
 
             case Enraged:
                 return new DeathMessage(
                     "You were torn asunder by Conseraph.",
                     Red,
-                    "You were alive too long anyway.");
+                    "You were alive too long anyway");
 
             case Singed:
                 return new DeathMessage(
@@ -120,13 +115,7 @@ public static class DeathMessages
                 return Get(Normal);
         }
     }
-
-    // ============================================================
-    // THE MANIA PHRASES
-    // ============================================================
-
-    // dying the Mania death: every stat's number is replaced by one of these, picked at random for each stat.
-    // the labels (Rooms cleared, Top speed...) stay. add, change or remove any of them
+    
     public static readonly string[] ManiaPhrases =
     {
         "HATRED",

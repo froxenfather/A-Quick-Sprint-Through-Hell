@@ -135,8 +135,14 @@ public class PlayerDeath : MonoBehaviour
         if (parries >= 10)
             return DeathMessages.Parried10;
 
+        if (parries >= 8)
+            return DeathMessages.Parried8;
+
         if (parries >= 5)
             return DeathMessages.Parried5;
+
+        if (parries >= 3)
+            return DeathMessages.Parried3;
 
         if (parries >= 1)
             return DeathMessages.Parried1;

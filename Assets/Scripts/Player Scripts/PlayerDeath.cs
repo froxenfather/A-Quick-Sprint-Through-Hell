@@ -166,6 +166,10 @@ public class PlayerDeath : MonoBehaviour
 
         dead = true;
 
+        // saved to the active profile with the real numbers, even when the screen will show phrases
+        if (runStats.CanBeRecorded)
+            Profiles.RecordRun(runStats.BuildRecord(deathName));
+
         GameStartSequence.StatsPage page = new GameStartSequence.StatsPage
         {
             Lines = runStats.BuildLines(),

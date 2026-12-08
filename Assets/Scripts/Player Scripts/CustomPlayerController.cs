@@ -25,8 +25,24 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
 public class CustomPlayerController : MonoBehaviour
 {
-    [Header("Input")]
-    [SerializeField] private bool allowWASD = true;
+    [Header("Keybinds")]
+    // click a slot, then press a key or mouse button.
+    // each action takes up to three.
+    // these are the defaults: a profile with its own keys uses those instead
+    [SerializeField] private ActionBinds forwardKeys = new ActionBinds(new KeyBind(Key.W), new KeyBind(Key.UpArrow));
+    [SerializeField] private ActionBinds leftKeys = new ActionBinds(new KeyBind(Key.A), new KeyBind(Key.LeftArrow));
+    [SerializeField] private ActionBinds rightKeys = new ActionBinds(new KeyBind(Key.D), new KeyBind(Key.RightArrow));
+    [SerializeField] private ActionBinds backKeys = new ActionBinds(new KeyBind(Key.S), new KeyBind(Key.DownArrow));
+    [SerializeField] private ActionBinds sprintKeys = new ActionBinds(new KeyBind(Key.LeftShift), new KeyBind(MouseBind.Right));
+    [SerializeField] private ActionBinds jumpKeys = new ActionBinds(new KeyBind(Key.Space));
+    [SerializeField] private ActionBinds slideKeys = new ActionBinds(new KeyBind(Key.LeftCtrl), new KeyBind(Key.C), new KeyBind(MouseBind.Back));
+    [SerializeField] private ActionBinds dashKeys = new ActionBinds(new KeyBind(Key.E), new KeyBind(MouseBind.Left), new KeyBind(MouseBind.Forward));
+
+    // the keys in use: the active profile's, or the ones above when it has none
+    private PlayerKeybinds keys;
+
+    // a copy of the keys above, for a profile that is about to get its own
+    public PlayerKeybinds DefaultKeybinds => InspectorKeys().Copy();
 
     [Header("Ground Movement")]
     [SerializeField] private float walkSpeed = 12f;
@@ -495,6 +511,47 @@ public class CustomPlayerController : MonoBehaviour
     {
         // recalculate immediately when changing slope angle in Inspector
         CalculateMinGroundNormal();
+
+        // so a change to the keys in the Inspector counts while playing
+        if (Application.isPlaying && keys != null)
+            ApplyKeybinds();
+    }
+
+    private void OnEnable()
+    {
+        Profiles.Changed += ApplyKeybinds;
+    }
+
+    private void OnDisable()
+    {
+        Profiles.Changed -= ApplyKeybinds;
+    }
+
+    // not in Awake, so Profile Config has made its choice first
+    private void Start()
+    {
+        ApplyKeybinds();
+    }
+
+    private void ApplyKeybinds()
+    {
+        ProfileData profile = Profiles.Current;
+        keys = profile.hasKeybinds ? profile.keybinds : InspectorKeys();
+    }
+
+    private PlayerKeybinds InspectorKeys()
+    {
+        return new PlayerKeybinds
+        {
+            forward = forwardKeys,
+            left = leftKeys,
+            right = rightKeys,
+            back = backKeys,
+            sprint = sprintKeys,
+            jump = jumpKeys,
+            slide = slideKeys,
+            dash = dashKeys
+        };
     }
 
     private void Update()
@@ -636,22 +693,19 @@ public class CustomPlayerController : MonoBehaviour
 
     private void ReadInput()
     {
-        // basic Movement
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null) return;
-
+        // basic Movement, the keys come from the active profile or the Keybinds in the Inspector
         Vector2 input = Vector2.zero;
 
-        if (keyboard.upArrowKey.isPressed || (allowWASD && keyboard.wKey.isPressed))
+        if (keys.forward.IsHeld)
             input.y += 1f;
 
-        if (keyboard.downArrowKey.isPressed || (allowWASD && keyboard.sKey.isPressed))
+        if (keys.back.IsHeld)
             input.y -= 1f;
 
-        if (keyboard.rightArrowKey.isPressed || (allowWASD && keyboard.dKey.isPressed))
+        if (keys.right.IsHeld)
             input.x += 1f;
 
-        if (keyboard.leftArrowKey.isPressed || (allowWASD && keyboard.aKey.isPressed))
+        if (keys.left.IsHeld)
             input.x -= 1f;
 
         // so there was a funny bug at the start where diagonal movement was reasonably twice as fast as usual movement
@@ -659,34 +713,25 @@ public class CustomPlayerController : MonoBehaviour
 
         // without normalize:
         // (1,1) magnitude = sqrt(2) ~= 1.414
-        Mouse mouse = Mouse.current;
         // with normalize:
         // magnitude = 1
         moveInput = input.normalized;
         // normalizing the direction keeps speed precise!
-        sprinting = keyboard.leftShiftKey.isPressed || mouse.rightButton.isPressed;
+
+        sprinting = keys.sprint.IsHeld;
 
         // queue jump here so FixedUpdate cannot miss a single-frame key press
-        if (keyboard.spaceKey.wasPressedThisFrame)
+        if (keys.jump.WasPressed)
             jumpQueued = true;
 
-        // dash is E, or the forward thumb button of the mouse (checked below).
         // same queue trick as jump
-        if (keyboard.eKey.wasPressedThisFrame)
+        if (keys.dash.WasPressed)
             dashQueued = true;
 
-        // slide is the back thumb button of the mouse.
         // same queue trick as jump for the press, and a plain "is it down" for holding the slide
-        
-        if (mouse == null) return;
+        slideHeld = keys.slide.IsHeld;
 
-        if (mouse.forwardButton.wasPressedThisFrame || mouse.leftButton.wasPressedThisFrame)
-            dashQueued = true;
-
-        // Ctrl and C do the same thing as the mouse's back button
-        slideHeld = mouse.backButton.isPressed || keyboard.ctrlKey.isPressed || keyboard.cKey.isPressed;
-
-        if (mouse.backButton.wasPressedThisFrame || keyboard.ctrlKey.wasPressedThisFrame || keyboard.cKey.wasPressedThisFrame)
+        if (keys.slide.WasPressed)
             slideQueued = true;
     }
 

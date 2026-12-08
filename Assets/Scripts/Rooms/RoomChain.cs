@@ -115,6 +115,16 @@ public class RoomChain : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float mirrorChance = 0.5f;
 
+    // how much of its weight a room loses when it is placed, so it is less likely to come back soon.
+    // 0.9 leaves it a tenth of its weight, 0 turns this off
+    [Range(0f, 1f)]
+    [SerializeField] private float weightLostWhenPlaced = 0.9f;
+
+    // how much of its weight it gets back for every room placed after it, never going above the weight in its list.
+    // 0.03 means a room that lost 0.9 is back to normal 30 rooms later
+    [Range(0f, 1f)]
+    [SerializeField] private float weightRegainedPerRoom = 0.03f;
+
     // how far (meters) in front of a room's Exit door the next room's Entry door goes.
     // the gate frames are 1 m deep, so 1 makes them touch face to face and 0 puts them on the same spot
     [Header("Gate spacing")]
@@ -777,6 +787,8 @@ public class RoomChain : MonoBehaviour
         };
 
         settings.mirrorChance = mirrorChance;
+        settings.weightLostWhenPlaced = weightLostWhenPlaced;
+        settings.weightRegainedPerRoom = weightRegainedPerRoom;
         settings.sectionRoomsMin = sectionRoomsMin;
         settings.sectionRoomsMax = Mathf.Max(sectionRoomsMin, sectionRoomsMax);
         settings.exitClearanceSize = exitClearanceSize;

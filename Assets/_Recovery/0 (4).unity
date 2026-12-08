@@ -495,6 +495,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 2905
   m_Size: {x: 1, y: 4.5, z: 13.5}
   m_LocalCenter: {x: 0, y: 1.75, z: 6.25}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -1220,6 +1221,12 @@ MonoBehaviour:
   slideLoop: {fileID: 8300000, guid: dc0ea3b32216ed64eae1734c32f5c8b1, type: 3}
   loopVolume: 0.5
   loopFadeSpeed: 6
+  windClip: {fileID: 0}
+  windStartSpeed: 30
+  windFullVolumeSpeed: 70
+  windMaxVolume: 0.8
+  windCrossfadeSeconds: 8.5
+  windVolumeSmoothing: 6
 --- !u!114 &475227415
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1239,6 +1246,18 @@ MonoBehaviour:
   slowestPlayback: 0.9
   fastestPlayback: 1.4
   speedSmoothing: 0.08
+  cameraPivot: {fileID: 0}
+  cameraPivotName: CameraPivot
+  slideCameraHeight: 0.7
+  crouchCameraHeight: 1
+  slideCameraSpeed: 8
+  model: {fileID: 0}
+  slideTiltAngle: 75
+  slideModelPivotHeight: 1.1
+  tiltSpeed: 540
+  headBone: {fileID: 0}
+  headBoneName: Neck
+  hideHead: 1
 --- !u!114 &475227416
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1271,6 +1290,7 @@ MonoBehaviour:
   smallestMarkSize: 0.18
   largestMarkSize: 0.7
   growSpeed: 3
+  screenDarkness: 0.5
   edgeDarkness: 0.85
   healFadeTime: 0.6
 --- !u!114 &475227418
@@ -1286,7 +1306,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerBurn
   player: {fileID: 0}
-  burnPerTouch: 1
   sprintSpeedLostPerTouch: 1
   touchCooldown: 0.4
 --- !u!114 &475227419
@@ -1322,7 +1341,86 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c1900b5aff785c4ab3a0b5194a4c0b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomPlayerController
-  allowWASD: 1
+  forwardKeys:
+    first:
+      key: 37
+      mouse: 0
+    second:
+      key: 63
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  leftKeys:
+    first:
+      key: 15
+      mouse: 0
+    second:
+      key: 61
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  rightKeys:
+    first:
+      key: 18
+      mouse: 0
+    second:
+      key: 62
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  backKeys:
+    first:
+      key: 33
+      mouse: 0
+    second:
+      key: 64
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  sprintKeys:
+    first:
+      key: 51
+      mouse: 0
+    second:
+      key: 0
+      mouse: 2
+    third:
+      key: 0
+      mouse: 0
+  jumpKeys:
+    first:
+      key: 1
+      mouse: 0
+    second:
+      key: 0
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  slideKeys:
+    first:
+      key: 55
+      mouse: 0
+    second:
+      key: 17
+      mouse: 0
+    third:
+      key: 0
+      mouse: 4
+  dashKeys:
+    first:
+      key: 19
+      mouse: 0
+    second:
+      key: 0
+      mouse: 1
+    third:
+      key: 0
+      mouse: 5
   walkSpeed: 12
   sprintSpeed: 25
   groundAccel: 100
@@ -2322,6 +2420,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 6588
   m_Size: {x: 14.5, y: 4.5, z: 13.5}
   m_LocalCenter: {x: -6.75, y: 1.75, z: 6.25}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -3854,7 +3953,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   - {fileID: 2100000, guid: 9a48fe62861891e41ae03fe01534cfb4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -3897,6 +3996,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 144
   m_Size: {x: 1000, y: 1, z: 1000}
   m_LocalCenter: {x: 0, y: 0, z: 0}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -5770,6 +5870,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 2377
   m_Size: {x: 6, y: 1, z: 11}
   m_LocalCenter: {x: 2.5, y: 0, z: 5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -6074,13 +6175,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpeedFOV
   player: {fileID: 475227420}
-  startSpeed: 12
-  fullSpeed: 40
+  fovStartSpeed: 12
+  fovFullSpeed: 40
   maxFovBoost: 40
   fovChangeSpeed: 60
   dashFovBoost: 15
   dashFovRiseSpeed: 400
   dashFovFadeSpeed: 60
+  bobAmount: 0.04
+  bobStrideLength: 3.5
+  bobFullSpeed: 20
+  bobBlendSpeed: 8
 --- !u!114 &1888786251
 MonoBehaviour:
   m_ObjectHideFlags: 0

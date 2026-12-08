@@ -60,7 +60,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -655,6 +655,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 168
   m_Size: {x: 80, y: 1, z: 80}
   m_LocalCenter: {x: 0, y: 0, z: 0}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -686,7 +687,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2293d092106bdfa4b849bc39897477f1, type: 2}
+  - {fileID: 2100000, guid: 07ea7f3aea0c44a083087cfeb1194713, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1530,7 +1531,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2213,7 +2214,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 2074
+  m_VersionIndex: 2078
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -2236,6 +2237,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 2074
   m_Size: {x: 79, y: 1, z: 79}
   m_LocalCenter: {x: -0.5, y: 0, z: 35.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -2267,7 +2269,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2293d092106bdfa4b849bc39897477f1, type: 2}
+  - {fileID: 2100000, guid: 73314304bda04370be897d8d78fe0c19, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2483,6 +2485,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Room
   canMirror: 1
+  isSafeRoom: 0
+  tutorialMessage: 
+  tutorialUI: {fileID: 0}
 --- !u!1 &6795047463045263808
 GameObject:
   m_ObjectHideFlags: 0
@@ -4972,6 +4977,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 1089
   m_Size: {x: 6, y: 3, z: 6}
   m_LocalCenter: {x: 0, y: 0.28378296, z: 0}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -7935,6 +7941,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3418
   m_Size: {x: 4, y: 45, z: 4}
   m_LocalCenter: {x: 0, y: -1, z: 0}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -8039,6 +8046,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8015069979103300138
 GameObject:
   m_ObjectHideFlags: 0
@@ -8364,6 +8372,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 1772
   m_Size: {x: 5, y: 3, z: 5}
   m_LocalCenter: {x: 0, y: -3, z: 0}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -8464,6 +8473,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8577007473773316610
 GameObject:
   m_ObjectHideFlags: 0

@@ -26,20 +26,21 @@ Material:
     m_Ints: []
     m_Floats:
     - _Bump: 1
-    - _Drips: 0.6
-    - _Grime: 0.5
+    - _Drips: 0
+    - _Even: 0
+    - _Grime: 0
     - _HatchChance: 0.05
-    - _Metallic: 0.75
-    - _PlateSize: 2
-    - _RibChance: 0.08
-    - _Rust: 0.35
+    - _Metallic: 0.476
+    - _PlateSize: 5.76
+    - _RibChance: 0.1
+    - _Rust: 0
     - _Seed: 0
-    - _Smoothness: 0.6
+    - _Smoothness: 0.679
     - _StickToObject: 0
-    - _TreadChance: 0.06
-    - _Variation: 0.5
+    - _TreadChance: 0.1
+    - _Variation: 0.03
     - _VentChance: 0.05
     m_Colors:
-    - _Color: {r: 0.55, g: 0.57, b: 0.6, a: 1}
+    - _Color: {r: 0.7792809, g: 0.7988608, b: 0.8301887, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

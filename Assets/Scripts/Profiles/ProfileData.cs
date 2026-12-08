@@ -4,6 +4,15 @@ using UnityEngine;
 // everything one profile saves.
 // plain data only, so it can be written to a file as it is.
 // a new thing to save is a new field here: older files just keep its starting value
+// hold: sprint while the button is down.
+// toggle: one press turns sprinting on, the next turns it off
+public enum SprintMode
+{
+    PlayerDefault,
+    Hold,
+    Toggle
+}
+
 [Serializable]
 public class ProfileData
 {
@@ -18,6 +27,9 @@ public class ProfileData
 
     // the best of each stat, they can come from different runs
     public RunRecord records = new RunRecord();
+
+    // how sprint works for this profile, PlayerDefault follows the Toggle Sprint box on the Player
+    public SprintMode sprintMode;
 
     // false: this profile uses the Player's own keybinds
     public bool hasKeybinds;

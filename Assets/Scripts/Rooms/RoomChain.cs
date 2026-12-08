@@ -189,6 +189,29 @@ public class RoomChain : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float sealDistance = 2f;
 
+    // experimental: the factory walls and floors get a little more worn with every room the player clears, starting clean each run.
+    // only materials using the Factory Plates shader show it
+    [Header("Experimental: factory wear")]
+    [SerializeField] private bool wearOverTime = false;
+
+    // how much is added per room counted, on top of what the material already has.
+    // 0.004 is 0.12 after 30 rooms and 0.4 after 100
+    [Min(0f)]
+    [SerializeField] private float rustPerRoom = 0.003f;
+    [Min(0f)]
+    [SerializeField] private float grimePerRoom = 0.004f;
+    [Min(0f)]
+    [SerializeField] private float dripsPerRoom = 0.004f;
+
+    // the most that is ever added to each, however long the run goes
+    [Min(0f)]
+    [SerializeField] private float mostWearAdded = 1f;
+
+    // read by the Factory Plates shader
+    private static readonly int RustAdded = Shader.PropertyToID("_FactoryRustAdded");
+    private static readonly int GrimeAdded = Shader.PropertyToID("_FactoryGrimeAdded");
+    private static readonly int DripsAdded = Shader.PropertyToID("_FactoryDripsAdded");
+
     [Header("Debug")]
     // starts the countdown timer at Debug Timer Seconds instead of the full time, and doesn't play the song.
     // that way the end of a run (Conseraph becoming enraged) can be watched without waiting.
@@ -288,6 +311,22 @@ public class RoomChain : MonoBehaviour
         RoomGate.ShowGizmos = showGateGizmos;
     }
 
+    private void OnDisable()
+    {
+        // shader values outlive the scene, so they are cleared or the next one would start worn
+        SetWear(0);
+    }
+
+    // the wear for this many rooms into the run
+    private void SetWear(int roomsIn)
+    {
+        int rooms = wearOverTime ? roomsIn : 0;
+
+        Shader.SetGlobalFloat(RustAdded, Mathf.Min(rooms * rustPerRoom, mostWearAdded));
+        Shader.SetGlobalFloat(GrimeAdded, Mathf.Min(rooms * grimePerRoom, mostWearAdded));
+        Shader.SetGlobalFloat(DripsAdded, Mathf.Min(rooms * dripsPerRoom, mostWearAdded));
+    }
+
     private void OnValidate()
     {
         RoomGate.ShowGizmos = showGateGizmos;
@@ -308,6 +347,9 @@ public class RoomChain : MonoBehaviour
 
     private void Start()
     {
+        // every run starts clean
+        SetWear(0);
+
         int usedSeed = seed != 0 ? seed : System.Environment.TickCount;
         Debug.Log($"RoomChain seed: {usedSeed}");
 
@@ -493,7 +535,10 @@ public class RoomChain : MonoBehaviour
         {
             // only rooms of a running game count: never a tutorial room, and never a safe room
             if (RunActive && !left.IsSafeRoom)
+            {
                 RoomsPassed += left.RoomsCounted;
+                SetWear(RoomsPassed);
+            }
 
             RoomCleared?.Invoke();
         }

@@ -38,6 +38,14 @@ public class CustomPlayerController : MonoBehaviour
     [SerializeField] private ActionBinds slideKeys = new ActionBinds(new KeyBind(Key.LeftCtrl), new KeyBind(Key.C), new KeyBind(MouseBind.Back));
     [SerializeField] private ActionBinds dashKeys = new ActionBinds(new KeyBind(Key.E), new KeyBind(MouseBind.Left), new KeyBind(MouseBind.Forward));
 
+    // ticked: one press of sprint turns it on and the next turns it off, instead of holding it.
+    // this is the default, a profile can choose Hold or Toggle for itself
+    [SerializeField] private bool toggleSprint = false;
+
+    // how sprint works right now, and whether a toggled sprint is on
+    private bool sprintToggles;
+    private bool sprintToggledOn;
+
     // the keys in use: the active profile's, or the ones above when it has none
     private PlayerKeybinds keys;
 
@@ -537,6 +545,12 @@ public class CustomPlayerController : MonoBehaviour
     {
         ProfileData profile = Profiles.Current;
         keys = profile.hasKeybinds ? profile.keybinds : InspectorKeys();
+
+        sprintToggles = profile.sprintMode == SprintMode.PlayerDefault ? toggleSprint : profile.sprintMode == SprintMode.Toggle;
+
+        // so switching back to hold never leaves sprint stuck on for the next switch
+        if (!sprintToggles)
+            sprintToggledOn = false;
     }
 
     private PlayerKeybinds InspectorKeys()
@@ -718,7 +732,11 @@ public class CustomPlayerController : MonoBehaviour
         moveInput = input.normalized;
         // normalizing the direction keeps speed precise!
 
-        sprinting = keys.sprint.IsHeld;
+        if (sprintToggles && keys.sprint.WasPressed)
+            sprintToggledOn = !sprintToggledOn;
+
+        // everything else (wall runs, dash speed) treats a toggled sprint like the button being held
+        sprinting = sprintToggles ? sprintToggledOn : keys.sprint.IsHeld;
 
         // queue jump here so FixedUpdate cannot miss a single-frame key press
         if (keys.jump.WasPressed)

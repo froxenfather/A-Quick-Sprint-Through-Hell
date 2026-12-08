@@ -61,6 +61,9 @@ public class ProfileConfigEditor : Editor
         DrawStats();
 
         EditorGUILayout.Space();
+        DrawSprint();
+
+        EditorGUILayout.Space();
         DrawKeys();
     }
 
@@ -177,6 +180,18 @@ public class ProfileConfigEditor : Editor
     {
         int whole = Mathf.FloorToInt(seconds);
         return $"{whole / 60:00}:{whole % 60:00}";
+    }
+
+    private void DrawSprint()
+    {
+        SprintMode picked = (SprintMode)EditorGUILayout.EnumPopup("Sprint", shown.sprintMode);
+
+        if (picked == shown.sprintMode)
+            return;
+
+        Profiles.SaveSprintMode(shown.name, picked);
+        shown = null;
+        GUIUtility.ExitGUI();
     }
 
     private void DrawKeys()

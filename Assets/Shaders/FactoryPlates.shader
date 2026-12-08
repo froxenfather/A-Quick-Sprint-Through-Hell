@@ -7,9 +7,12 @@ Shader "Custom/Factory Plates"
     {
         [Header(Plates)]
         _Color ("Steel Color", Color) = (0.55, 0.57, 0.6, 1)
-        _PlateSize ("Plate Size", Range(0.5, 5)) = 1
-        _Variation ("Color Variation", Range(0, 1)) = 0.5
+        _PlateSize ("Plate Size", Float) = 1
+        _Variation ("Color Variation", Float) = 0.5
         _Seed ("Seed", Float) = 0
+
+        // square plates in a straight grid, all bolted the same way, like laid sheet metal
+        [Toggle] _Even ("Even Square Grid", Float) = 0
 
         [Header(How often each feature appears)]
         _TreadChance ("Tread Chance", Range(0, 1)) = 0.08
@@ -18,9 +21,9 @@ Shader "Custom/Factory Plates"
         _HatchChance ("Hatch Chance", Range(0, 1)) = 0.05
 
         [Header(Wear)]
-        _Rust ("Rust", Range(0, 1)) = 0.35
-        _Grime ("Grime", Range(0, 1)) = 0.5
-        _Drips ("Drips Under Seams (walls)", Range(0, 1)) = 0.6
+        _Rust ("Rust", Float) = 0.35
+        _Grime ("Grime", Float) = 0.5
+        _Drips ("Drips Under Seams (walls)", Float) = 0.6
 
         [Header(Surface)]
         _Metallic ("Metallic", Range(0, 1)) = 0.75
@@ -54,6 +57,7 @@ Shader "Custom/Factory Plates"
             float _Smoothness;
             float _Bump;
             float _StickToObject;
+            float _Even;
         CBUFFER_END
         ENDHLSL
 
@@ -233,8 +237,18 @@ Shader "Custom/Factory Plates"
 
             // ---------------- the surface ----------------
 
+            // added by RoomChain as a run goes on (Experimental: factory wear), 0 otherwise.
+            // set for every material at once, so they are not material properties
+            float _FactoryRustAdded;
+            float _FactoryGrimeAdded;
+            float _FactoryDripsAdded;
+
             half4 Frag(Varyings input) : SV_Target
             {
+                float rustAmount = _Rust + _FactoryRustAdded;
+                float grimeAmount = _Grime + _FactoryGrimeAdded;
+                float dripsAmount = _Drips + _FactoryDripsAdded;
+
                 float3 N = normalize(input.normalWS);
                 float3 world = input.positionWS - input.originWS * _StickToObject;
 
@@ -283,7 +297,7 @@ Shader "Custom/Factory Plates"
                 float high = low + rowHeight;
                 float rowId = row * 2;
 
-                if (Hash(row, 1, surface) < 0.55)
+                if (_Even < 0.5 && Hash(row, 1, surface) < 0.55)
                 {
                     float split = low + rowHeight * lerp(0.35, 0.65, Hash(row, 2, surface));
 
@@ -299,23 +313,25 @@ Shader "Custom/Factory Plates"
                 }
 
                 // along the row, every join is nudged by its own random amount
-                const float plateWidth = 2.2;
-                float x = p.x + Hash(rowId, 3, surface) * plateWidth;
+                float uneven = _Even < 0.5 ? 1 : 0;
+                float plateWidth = _Even < 0.5 ? 2.2 : rowHeight;
+                float jitter = 0.6 * uneven;
+                float x = p.x + Hash(rowId, 3, surface) * plateWidth * uneven;
                 float column = floor(x / plateWidth);
 
-                if (x < (column + (Hash(column, rowId, surface) - 0.5) * 0.6) * plateWidth)
+                if (x < (column + (Hash(column, rowId, surface) - 0.5) * jitter) * plateWidth)
                     column -= 1;
-                else if (x >= (column + 1 + (Hash(column + 1, rowId, surface) - 0.5) * 0.6) * plateWidth)
+                else if (x >= (column + 1 + (Hash(column + 1, rowId, surface) - 0.5) * jitter) * plateWidth)
                     column += 1;
 
-                float left = (column + (Hash(column, rowId, surface) - 0.5) * 0.6) * plateWidth;
-                float right = (column + 1 + (Hash(column + 1, rowId, surface) - 0.5) * 0.6) * plateWidth;
+                float left = (column + (Hash(column, rowId, surface) - 0.5) * jitter) * plateWidth;
+                float right = (column + 1 + (Hash(column + 1, rowId, surface) - 0.5) * jitter) * plateWidth;
 
                 float2 local = float2(x - left, p.y - low);
 
                 Plate plate;
                 plate.size = float2(right - left, high - low);
-                plate.bolted = Hash(column, rowId, surface + 11) < 0.8 ? 1 : 0;
+                plate.bolted = _Even > 0.5 || Hash(column, rowId, surface + 11) < 0.8 ? 1 : 0;
                 plate.kind = 0;
 
                 float roll = Hash(column, rowId, surface + 23);
@@ -352,11 +368,9 @@ Shader "Custom/Factory Plates"
                     albedo *= lerp(1, float3(0.85, 0.92, 1.05), _Variation * 2);
                 else if (castRoll < 0.19)
                     albedo *= lerp(1, float3(0.95, 1.02, 0.82), _Variation * 2);
-                else if (castRoll < 0.26)
-                    albedo *= lerp(1, float3(1.15, 0.9, 0.78), _Variation * 2);
 
                 // brushed streaks, across on some plates and up and down on others
-                float2 brush = Hash(column, rowId, surface + 53) < 0.35 ? p.yx : p;
+                float2 brush = _Even < 0.5 && Hash(column, rowId, surface + 53) < 0.35 ? p.yx : p;
                 float streak = Noise(float2(brush.x * 2.5, brush.y * 90), surface) - 0.5;
                 streak *= saturate(1 - pixel * 60);
 
@@ -366,8 +380,8 @@ Shader "Custom/Factory Plates"
 
                 // big soft blotches that run across plates and never repeat
                 float blotch = Noise(p * 0.23, surface + 3) * 0.65 + Noise(p * 0.9, surface + 5) * 0.35 - 0.5;
-                albedo *= 1 + blotch * _Grime * 0.9;
-                smoothness += blotch * _Grime * 0.5;
+                albedo *= 1 + blotch * grimeAmount * 0.9;
+                smoothness += blotch * grimeAmount * 0.5;
 
                 float edge = min(min(local.x, plate.size.x - local.x), min(local.y, plate.size.y - local.y));
 
@@ -375,7 +389,7 @@ Shader "Custom/Factory Plates"
                 if (!isFlat)
                 {
                     float run = smoothstep(0.55, 0.85, Noise(float2(p.x * 11, rowId * 3.7), surface + 7));
-                    float drip = run * saturate(1 - (plate.size.y - local.y) / 0.9) * _Drips;
+                    float drip = run * saturate(1 - (plate.size.y - local.y) / 0.9) * dripsAmount;
                     albedo *= 1 - drip * 0.45;
                     smoothness -= drip * 0.2;
                 }
@@ -383,7 +397,7 @@ Shader "Custom/Factory Plates"
                 // rust, more of it near the joins
                 float rustField = Noise(p * 0.55, surface + 13) * 0.6 + Noise(p * 2.7, surface + 17) * 0.3 + Noise(p * 11, surface + 19) * 0.1;
                 rustField += saturate(1 - edge / 0.25) * 0.12;
-                float rust = smoothstep(0.78 - _Rust * 0.25, 0.92 - _Rust * 0.2, rustField) * saturate(_Rust * 4);
+                float rust = smoothstep(0.78 - rustAmount * 0.25, 0.92 - rustAmount * 0.2, rustField) * saturate(rustAmount * 4);
                 float3 rustColor = float3(0.17, 0.075, 0.035) * (0.8 + 0.5 * Noise(p * 23, surface + 29) * near);
                 albedo = lerp(albedo, rustColor, rust * 0.85);
                 metallic = lerp(metallic, 0.2, rust);

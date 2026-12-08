@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // the one thing the game talks to about profiles: which one is active, and saving to it.
-// a settings menu only needs List, Create, SetActive and SaveKeybinds
+// a settings menu only needs List, Create, SetActive, SaveKeybinds and SaveSprintMode
 public static class Profiles
 {
     // the profile made for someone who has none yet
@@ -66,6 +66,18 @@ public static class Profiles
 
         ProfileStore.Save(profile);
         Changed?.Invoke();
+    }
+
+    public static void SaveSprintMode(string name, SprintMode mode)
+    {
+        bool isCurrent = Application.isPlaying && current != null && current.name == name;
+        ProfileData profile = isCurrent ? current : LoadOrCreate(name);
+
+        profile.sprintMode = mode;
+        ProfileStore.Save(profile);
+
+        if (isCurrent)
+            Changed?.Invoke();
     }
 
     // keys of null takes the profile back to the Player's own keybinds

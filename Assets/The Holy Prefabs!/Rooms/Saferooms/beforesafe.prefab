@@ -586,6 +586,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 6194
   m_Size: {x: 1, y: 24, z: 160}
   m_LocalCenter: {x: 0, y: -12.5, z: 79.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -942,6 +943,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 6194
   m_Size: {x: 1, y: 24, z: 160}
   m_LocalCenter: {x: 0, y: -12.5, z: 79.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -1298,6 +1300,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3136
   m_Size: {x: 22, y: 1, z: 160}
   m_LocalCenter: {x: -10.5, y: 0, z: 79.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -1654,6 +1657,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3136
   m_Size: {x: 22, y: 1, z: 160}
   m_LocalCenter: {x: -10.5, y: 0, z: 79.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -1685,7 +1689,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2293d092106bdfa4b849bc39897477f1, type: 2}
+  - {fileID: 2100000, guid: 07ea7f3aea0c44a083087cfeb1194713, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

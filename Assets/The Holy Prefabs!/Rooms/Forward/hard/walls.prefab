@@ -60,7 +60,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -655,6 +655,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3411
   m_Size: {x: 22, y: 1, z: 23}
   m_LocalCenter: {x: 0, y: 0, z: 1}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -686,7 +687,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1012,6 +1013,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -1112,6 +1114,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &806258953329909885
 GameObject:
   m_ObjectHideFlags: 0
@@ -1384,6 +1387,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -1484,6 +1488,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &813568417252657877
 GameObject:
   m_ObjectHideFlags: 0
@@ -1756,6 +1761,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -1856,6 +1862,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &1000544107607825819
 GameObject:
   m_ObjectHideFlags: 0
@@ -2128,6 +2135,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -2228,6 +2236,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &1076356780404317717
 GameObject:
   m_ObjectHideFlags: 0
@@ -2552,6 +2561,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 1686
   m_Size: {x: 50, y: 1, z: 200}
   m_LocalCenter: {x: 0, y: 0, z: 87.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -2583,7 +2593,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2293d092106bdfa4b849bc39897477f1, type: 2}
+  - {fileID: 2100000, guid: 07ea7f3aea0c44a083087cfeb1194713, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3118,7 +3128,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3766,6 +3776,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 12627
   m_Size: {x: 96.99999, y: 51, z: 1}
   m_LocalCenter: {x: 15.500044, y: 25, z: 0.0000019073486}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -3797,7 +3808,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4122,6 +4133,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 322
   m_Size: {x: 51, y: 1, z: 200}
   m_LocalCenter: {x: 0.5, y: 0, z: 0}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -4153,7 +4165,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2293d092106bdfa4b849bc39897477f1, type: 2}
+  - {fileID: 2100000, guid: 07ea7f3aea0c44a083087cfeb1194713, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4479,6 +4491,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -4579,6 +4592,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3114586891872509691
 GameObject:
   m_ObjectHideFlags: 0
@@ -4692,7 +4706,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5234,6 +5248,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 19788
   m_Size: {x: 1.0000154, y: 51, z: 26.999994}
   m_LocalCenter: {x: -32.499985, y: 25, z: 13.000008}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -5265,7 +5280,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5591,6 +5606,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -5691,6 +5707,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3731178114637738613
 GameObject:
   m_ObjectHideFlags: 0
@@ -5963,6 +5980,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -6063,6 +6081,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &3761379495814296662
 GameObject:
   m_ObjectHideFlags: 0
@@ -6334,6 +6353,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 11857
   m_Size: {x: 199.99997, y: 51, z: 1}
   m_LocalCenter: {x: -35.999958, y: 25, z: 0.0000038146973}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -6365,7 +6385,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6690,6 +6710,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 16752
   m_Size: {x: 76.5, y: 51, z: 1}
   m_LocalCenter: {x: 0.7500459, y: 25, z: 0.000002503395}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -6721,7 +6742,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -7100,6 +7121,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -7200,6 +7222,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &4372247045436565228
 GameObject:
   m_ObjectHideFlags: 0
@@ -7472,6 +7495,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -7572,6 +7596,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &4408494312722610412
 GameObject:
   m_ObjectHideFlags: 0
@@ -7632,7 +7657,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8228,6 +8253,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -8328,6 +8354,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &4761256822165254215
 GameObject:
   m_ObjectHideFlags: 0
@@ -8600,6 +8627,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -8700,6 +8728,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &4842714716273503066
 GameObject:
   m_ObjectHideFlags: 0
@@ -8972,6 +9001,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -9072,6 +9102,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &5434909854387360775
 GameObject:
   m_ObjectHideFlags: 0
@@ -9555,6 +9586,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3411
   m_Size: {x: 22, y: 1, z: 23}
   m_LocalCenter: {x: 0, y: 0, z: 1}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -9586,7 +9618,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10015,6 +10047,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -10115,6 +10148,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &6726616933135428207
 GameObject:
   m_ObjectHideFlags: 0
@@ -10546,6 +10580,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -10646,6 +10681,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &7264671689211604931
 GameObject:
   m_ObjectHideFlags: 0
@@ -10864,6 +10900,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Room
   canMirror: 1
+  isSafeRoom: 0
+  tutorialMessage: 
+  tutorialUI: {fileID: 0}
 --- !u!1 &7683183625423260053
 GameObject:
   m_ObjectHideFlags: 0
@@ -11188,6 +11227,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 11901
   m_Size: {x: 199.49995, y: 51, z: 1}
   m_LocalCenter: {x: -35.749943, y: 25, z: 0.0000038146973}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -11219,7 +11259,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11598,6 +11638,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -11698,6 +11739,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &7966849996682337449
 GameObject:
   m_ObjectHideFlags: 0
@@ -12129,6 +12171,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -12229,6 +12272,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8208171943736000278
 GameObject:
   m_ObjectHideFlags: 0
@@ -12606,6 +12650,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 20272
   m_Size: {x: 1.0000154, y: 51, z: 27.999994}
   m_LocalCenter: {x: -32.499977, y: 25, z: 13.500011}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -12637,7 +12682,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13016,6 +13061,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -13116,6 +13162,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8416501228562794095
 GameObject:
   m_ObjectHideFlags: 0
@@ -13229,7 +13276,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -13771,6 +13818,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3411
   m_Size: {x: 22, y: 1, z: 23}
   m_LocalCenter: {x: 0, y: 0, z: 1}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -13802,7 +13850,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 9ba8efd28866438699fb240ae61467a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -14208,6 +14256,7 @@ MonoBehaviour:
   m_UnmodifiedMeshVersion: 3011
   m_Size: {x: 10, y: 1, z: 10}
   m_LocalCenter: {x: 4.5, y: 0, z: 4.5}
+  m_PivotRatio: {x: 0, y: 0, z: 0}
   references:
     version: 2
     RefIds:
@@ -14308,6 +14357,7 @@ MonoBehaviour:
   type: 0
   maxSpeed: 5
   bounceSpeed: 10
+  singeDamage: 1
 --- !u!1 &8927423372878080377
 GameObject:
   m_ObjectHideFlags: 0

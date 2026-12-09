@@ -129,6 +129,29 @@ public class RunStats : MonoBehaviour
             timesBurned++;
     }
 
+    // whether this run belongs in the profile: it has started, and the room chain isn't in debug mode
+    public bool CanBeRecorded => running && !(hasRoomChain && roomChain.DebugMode);
+
+    // the raw numbers of the run, for saving to the profile
+    public RunRecord BuildRecord(string death)
+    {
+        return new RunRecord
+        {
+            rooms = roomChain != null ? roomChain.RoomsPassed : 0,
+            topSpeed = topSpeed,
+            secondsSurvived = huntedSeconds,
+            distance = distance,
+            jumps = jumps + wallJumps,
+            wallJumps = wallJumps,
+            dashes = dashes,
+            wallRunSeconds = wallRunSeconds,
+            slideSeconds = slideSeconds,
+            timesBurned = timesBurned,
+            death = death,
+            date = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm")
+        };
+    }
+
     // the stats screen's lines, in the order they appear: a label and its value.
     // wall jumps count as jumps too, and they are listed again on their own
     public List<(string label, string value)> BuildLines()

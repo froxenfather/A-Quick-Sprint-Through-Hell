@@ -5,7 +5,8 @@ using UnityEngine.Rendering;
 using UnityEditor;
 #endif
 
-// copies the settings of the skybox material (the Red Nebula) into shader globals every frame, so the Void Glass shader can draw the exact same sky
+// copies the settings of the VoidNebula material into shader globals every frame, so the Void Glass shader draws that sky.
+// VoidNebula has to stay in a folder called Resources, or it can't be found and the glass shows the skybox instead
 // nothing to put in the scene: it starts itself, in the editor and in play mode
 public static class VoidGlassSkySync
 {
@@ -20,6 +21,9 @@ public static class VoidGlassSkySync
     private static readonly int StarAmount = Shader.PropertyToID("_VoidSky_StarAmount");
     private static readonly int StarBrightness = Shader.PropertyToID("_VoidSky_StarBrightness");
 
+    // the material the glass copies, loaded the first time it is needed
+    private static Material voidSky;
+
 #if UNITY_EDITOR
     [InitializeOnLoadMethod]
 #endif
@@ -33,9 +37,12 @@ public static class VoidGlassSkySync
 
     private static void OnBeginCamera(ScriptableRenderContext context, Camera camera)
     {
-        Material sky = RenderSettings.skybox;
+        if (ReferenceEquals(voidSky, null))
+            voidSky = Resources.Load<Material>("VoidNebula");
 
-        // only the Red Nebula has these properties.
+        Material sky = ReferenceEquals(voidSky, null) ? RenderSettings.skybox : voidSky;
+
+        // only the nebula materials have these properties.
         // any other sky just leaves the glass as it was
         if (sky == null || !sky.HasProperty("_BrightColor"))
             return;

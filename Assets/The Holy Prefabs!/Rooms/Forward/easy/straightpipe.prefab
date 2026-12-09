@@ -156,6 +156,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Room
   canMirror: 1
+  isSafeRoom: 0
+  tutorialMessage: 
+  tutorialUI: {fileID: 0}
 --- !u!1 &5815010246018664988
 GameObject:
   m_ObjectHideFlags: 0
@@ -442,7 +445,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1696842830119515933, guid: 0fea4d2a29ef4fc4aa58b1184bbcaf2e, type: 3}
       propertyPath: m_VersionIndex
-      value: 7801
+      value: 7813
       objectReference: {fileID: 0}
     - target: {fileID: 1696842830119515933, guid: 0fea4d2a29ef4fc4aa58b1184bbcaf2e, type: 3}
       propertyPath: m_SelectedEdges.Array.size
@@ -1928,6 +1931,10 @@ PrefabInstance:
       propertyPath: 'm_SelectedVertices.Array.data[15]'
       value: 99
       objectReference: {fileID: 0}
+    - target: {fileID: 7372265734923028139, guid: 0fea4d2a29ef4fc4aa58b1184bbcaf2e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 78d24f4a2d16cd84591acda59382736b, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1992,7 +1999,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1696842830119515933, guid: 0fea4d2a29ef4fc4aa58b1184bbcaf2e, type: 3}
       propertyPath: m_VersionIndex
-      value: 6813
+      value: 6817
       objectReference: {fileID: 0}
     - target: {fileID: 1696842830119515933, guid: 0fea4d2a29ef4fc4aa58b1184bbcaf2e, type: 3}
       propertyPath: m_SelectedEdges.Array.size
@@ -2526,6 +2533,10 @@ PrefabInstance:
       propertyPath: 'm_SelectedVertices.Array.data[3]'
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 7372265734923028139, guid: 0fea4d2a29ef4fc4aa58b1184bbcaf2e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 73314304bda04370be897d8d78fe0c19, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

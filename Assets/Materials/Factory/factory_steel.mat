@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: factory_steel
+  m_Shader: {fileID: 4800000, guid: b4ffc87991144a008b39f02c2b41550c, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Bump: 1
+    - _Drips: 0
+    - _Even: 0
+    - _Grime: 0
+    - _HatchChance: 0.05
+    - _Metallic: 0.476
+    - _PlateSize: 5.76
+    - _RibChance: 0.1
+    - _Rust: 0
+    - _Seed: 0
+    - _Smoothness: 0.679
+    - _StickToObject: 0
+    - _TreadChance: 0.1
+    - _Variation: 0.03
+    - _VentChance: 0.05
+    m_Colors:
+    - _Color: {r: 0.7792809, g: 0.7988608, b: 0.8301887, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

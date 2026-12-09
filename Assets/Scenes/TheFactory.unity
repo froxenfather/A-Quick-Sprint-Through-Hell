@@ -271,7 +271,7 @@ MonoBehaviour:
   catchUpDistance: 150
   closeDistance: 60
   normalSpeed: 25
-  closeSpeed: 15
+  closeSpeed: 20
   catchUpGrowth: 1
   maxCatchUpSpeed: 80
   acceleration: 20
@@ -414,9 +414,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManicWarning
   roomChain: {fileID: 386516196}
-  chaseMessage: here it comes...
+  chaseMessage: here i come...
   chaseFont: {fileID: 11400000, guid: 58d50c9a97c4467498b345436472d02f, type: 2}
-  chaseFontSize: 70
+  chaseFontSize: 60
   chaseTextColor: {r: 1, g: 0.04, b: 0.04, a: 1}
   chaseOutlineColor: {r: 0, g: 0, b: 0, a: 1}
   chaseOutlineThickness: 0.2
@@ -426,7 +426,7 @@ MonoBehaviour:
   chaseFadeOutSeconds: 1.5
   chaseJitterPixels: 6
   chaseJitterChangesPerSecond: 16
-  closeTauntCooldownSeconds: 10
+  closeTauntCooldownSeconds: 15
   enragedTauntCooldownSeconds: 15
   enragedTauntSpeedMultiplier: 3
   tauntHoldSeconds: 1
@@ -960,6 +960,24 @@ MonoBehaviour:
   - room: {fileID: 3041071254683923882, guid: 5872798cbef28c749b2ca0ae68adb6f7, type: 3}
     weight: 1
     roomsCounted: 1
+  - room: {fileID: 8941536114728560803, guid: 618a81d76a307e84db8fbef34b2687ff, type: 3}
+    weight: 1
+    roomsCounted: 1
+  - room: {fileID: 9223219379143467868, guid: fc8e78a9018a3ab439201f330ab233d3, type: 3}
+    weight: 1
+    roomsCounted: 1
+  - room: {fileID: 3041071254683923882, guid: 5872798cbef28c749b2ca0ae68adb6f7, type: 3}
+    weight: 1
+    roomsCounted: 1
+  - room: {fileID: 2632146480981716493, guid: 17f0e56b3658fa044a02573232b81dbe, type: 3}
+    weight: 1
+    roomsCounted: 1
+  - room: {fileID: 4004658360122383866, guid: e32a6f2197a6d714f8fdcce17fde9602, type: 3}
+    weight: 1
+    roomsCounted: 1
+  - room: {fileID: 7907083882066700644, guid: 4dfcc8d77568b7b42b7ed0421abd752e, type: 3}
+    weight: 1
+    roomsCounted: 1
   turnRooms:
   - room: {fileID: 8568710699704201034, guid: 20e7de4d79338f04b8b0ba5e42ee4f1f, type: 3}
     weight: 1
@@ -976,6 +994,12 @@ MonoBehaviour:
   - room: {fileID: 8254592356911211010, guid: 834528d7d6227594fadff13b23cfa73d, type: 3}
     weight: 1
     roomsCounted: 1
+  - room: {fileID: 5841320154828947506, guid: 8cce59128df0c7e40831f91d1361bb9d, type: 3}
+    weight: 1
+    roomsCounted: 1
+  - room: {fileID: 9092557368099056458, guid: 6003de9652afcc94d82ac2a62536b526, type: 3}
+    weight: 1
+    roomsCounted: 1
   upTransitions: []
   downTransitions: []
   upRooms: []
@@ -986,6 +1010,8 @@ MonoBehaviour:
   sectionRoomsMax: 3
   seed: 0
   mirrorChance: 0.5
+  weightLostWhenPlaced: 0.9
+  weightRegainedPerRoom: 0.03
   gateDepth: 1
   exitClearanceSize: {x: 30, y: 30, z: 30}
   gateTolerance: 4
@@ -1000,6 +1026,11 @@ MonoBehaviour:
   sealThickness: 1
   sealRoomsBehind: 1
   sealDistance: 2
+  wearOverTime: 1
+  rustPerRoom: 0.001
+  grimePerRoom: 0.0015
+  dripsPerRoom: 0.0015
+  mostWearAdded: 1
   debugMode: 0
   debugTimerSeconds: 5
   drawFootprints: 0
@@ -1095,133 +1126,6 @@ MonoBehaviour:
   enrageFinalLoopSeconds: 10
   enrageFadeInSeconds: 1
   enrageFadeOutSeconds: 0
---- !u!1 &410087039
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 410087041}
-  - component: {fileID: 410087040}
-  - component: {fileID: 410087042}
-  m_Layer: 0
-  m_Name: Directional Light
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!108 &410087040
-Light:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 410087039}
-  m_Enabled: 1
-  serializedVersion: 13
-  m_Type: 1
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 2
-  m_Range: 10
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.80208
-  m_CookieSize2D: {x: 10, y: 10}
-  m_Shadows:
-    m_Type: 2
-    m_Resolution: -1
-    m_CustomResolution: -1
-    m_Strength: 1
-    m_Bias: 0.05
-    m_NormalBias: 0.4
-    m_NearPlane: 0.2
-    m_CullingMatrixOverride:
-      e00: 1
-      e01: 0
-      e02: 0
-      e03: 0
-      e10: 0
-      e11: 1
-      e12: 0
-      e13: 0
-      e20: 0
-      e21: 0
-      e22: 1
-      e23: 0
-      e30: 0
-      e31: 0
-      e32: 0
-      e33: 1
-    m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
-  m_DrawHalo: 0
-  m_Flare: {fileID: 0}
-  m_RenderMode: 0
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingLayerMask: 1
-  m_Lightmapping: 4
-  m_LightShadowCasterMode: 0
-  m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
-  m_ColorTemperature: 5000
-  m_UseColorTemperature: 1
-  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
-  m_UseBoundingSphereOverride: 0
-  m_UseViewFrustumForShadowCasterCull: 1
-  m_ForceVisible: 0
-  m_ShapeRadius: 0
-  m_ShadowAngle: 0
-  m_LightUnit: 1
-  m_LuxAtDistance: 1
-  m_EnableSpotReflector: 1
---- !u!4 &410087041
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 410087039}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0.5468656, y: -0.7321218, z: 0.3805143, w: 0.1419319}
-  m_LocalPosition: {x: -2570, y: 6522, z: 10697}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 45.431, y: -197.272, z: -80.792}
---- !u!114 &410087042
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 410087039}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
-  m_CustomShadowLayers: 0
-  m_LightCookieSize: {x: 1, y: 1}
-  m_LightCookieOffset: {x: 0, y: 0}
-  m_SoftShadowQuality: 1
-  m_RenderingLayersMask:
-    serializedVersion: 0
-    m_Bits: 1
-  m_ShadowRenderingLayersMask:
-    serializedVersion: 0
-    m_Bits: 1
-  m_Version: 4
-  m_LightLayerMask: 1
-  m_ShadowLayerMask: 1
-  m_RenderingLayers: 1
-  m_ShadowRenderingLayers: 1
 --- !u!1 &450152358
 GameObject:
   m_ObjectHideFlags: 0
@@ -1241,6 +1145,7 @@ GameObject:
   - component: {fileID: 450152367}
   - component: {fileID: 450152374}
   - component: {fileID: 450152373}
+  - component: {fileID: 450152375}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1341,7 +1246,87 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c1900b5aff785c4ab3a0b5194a4c0b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomPlayerController
-  allowWASD: 1
+  forwardKeys:
+    first:
+      key: 37
+      mouse: 0
+    second:
+      key: 63
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  leftKeys:
+    first:
+      key: 15
+      mouse: 0
+    second:
+      key: 61
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  rightKeys:
+    first:
+      key: 18
+      mouse: 0
+    second:
+      key: 62
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  backKeys:
+    first:
+      key: 33
+      mouse: 0
+    second:
+      key: 64
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  sprintKeys:
+    first:
+      key: 51
+      mouse: 0
+    second:
+      key: 0
+      mouse: 2
+    third:
+      key: 0
+      mouse: 0
+  jumpKeys:
+    first:
+      key: 1
+      mouse: 0
+    second:
+      key: 0
+      mouse: 0
+    third:
+      key: 0
+      mouse: 0
+  slideKeys:
+    first:
+      key: 55
+      mouse: 0
+    second:
+      key: 17
+      mouse: 0
+    third:
+      key: 0
+      mouse: 4
+  dashKeys:
+    first:
+      key: 19
+      mouse: 0
+    second:
+      key: 0
+      mouse: 1
+    third:
+      key: 0
+      mouse: 5
+  toggleSprint: 0
   walkSpeed: 12
   sprintSpeed: 25
   groundAccel: 100
@@ -1545,6 +1530,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 542f971d6f9d36140b67e861c59ac8fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunStats
+--- !u!114 &450152375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 450152358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79a44e4094e52084ea07609f8d93a276, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Flashlight
+  color: {r: 1, g: 0.95, b: 0.85, a: 1}
+  intensity: 300
+  range: 200
+  coneAngle: 120
+  brightAngle: 96.3
+  offset: {x: 0, y: 0, z: 0}
+  castShadows: 0
 --- !u!1 &451338461
 GameObject:
   m_ObjectHideFlags: 0
@@ -3635,7 +3639,6 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 386516197}
-  - {fileID: 410087041}
   - {fileID: 832575519}
   - {fileID: 1715955450}
   - {fileID: 450152359}

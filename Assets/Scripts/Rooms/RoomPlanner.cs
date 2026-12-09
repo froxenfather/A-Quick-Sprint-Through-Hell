@@ -68,6 +68,10 @@ public class RoomPlannerSettings
     public RoomEntry[][] lists;
 
     public float mirrorChance;
+
+    // a placed room loses this share of its weight, and gets this share back for every room placed after it
+    public float weightLostWhenPlaced;
+    public float weightRegainedPerRoom;
     public int sectionRoomsMin;
     public int sectionRoomsMax;
     public Vector3 exitClearanceSize;
@@ -99,7 +103,7 @@ public class RoomPlannerSettings
 // decides which room comes next and where it goes, without spawning anything:
 //   1. every room in the lists for the current state (times its mirrored and unmirrored version) is a candidate
 //   2. a candidate is dropped if its footprint, or the clear space in front of its Exit, overlaps a room that already exists
-//   3. one of the candidates that are left is picked, by weight
+//   3. one of the candidates that are left is picked, by weight (a room placed recently counts for less, see Freshness)
 //   4. if none are left, the last room is taken back and a different one is tried there
 //   5. if even that fails, the best room is placed anyway (and a warning is logged), so the run never stops
 // all pure geometry, so RoomChain uses it while playing and can also run it with no scene at all (Simulate Rooms)
@@ -191,6 +195,9 @@ public class RoomPlanner
     private readonly Quaternion startRotation;
 
     private readonly List<Record> records = new List<Record>();
+
+    // every room placed this run, oldest first, kept even after the room itself is deleted behind the player
+    private readonly List<Room> history = new List<Room>();
     private readonly Dictionary<Room, RoomBlueprint> blueprints = new Dictionary<Room, RoomBlueprint>();
     private readonly List<Candidate> candidates = new List<Candidate>();
     private readonly List<Ban> bans = new List<Ban>();
@@ -338,6 +345,7 @@ public class RoomPlanner
                 bans.RemoveAll(ban => ban.index >= records.Count);
 
                 records.RemoveAt(records.Count - 1);
+                history.RemoveAt(history.Count - 1);
                 bans.Add(new Ban { index = records.Count, prefab = last.prefab, mirror = last.mirror });
 
                 removed++;
@@ -424,8 +432,11 @@ public class RoomPlanner
     // forgets the newest room, if it could not be spawned
     public void DropLast()
     {
-        if (records.Count > 0)
-            records.RemoveAt(records.Count - 1);
+        if (records.Count == 0)
+            return;
+
+        records.RemoveAt(records.Count - 1);
+        history.RemoveAt(history.Count - 1);
     }
 
     // how many pairs of rooms overlap, checked every room against every other (the live game only checks the rooms that exist)
@@ -969,21 +980,45 @@ public class RoomPlanner
         return false;
     }
 
+    // the share of its weight a room has right now: 1 if it hasn't been placed lately.
+    // right after being placed it is down by weightLostWhenPlaced, and it climbs back with every room placed after it
+    private float Freshness(Room prefab)
+    {
+        int last = history.LastIndexOf(prefab);
+
+        if (last < 0)
+            return 1f;
+
+        int roomsSince = history.Count - 1 - last;
+
+        return Mathf.Clamp01(1f - settings.weightLostWhenPlaced + settings.weightRegainedPerRoom * roomsSince);
+    }
+
     // one weighted pick from the candidates that fit
     private Candidate Draw()
     {
         float total = 0f;
 
         foreach (Candidate candidate in candidates)
-            total += candidate.weight;
+            total += candidate.weight * Freshness(candidate.entry.room);
+
+        // if every choice is down to nothing (only one room fits, say), the plain weights decide
+        bool useFreshness = total > 0f;
+
+        if (!useFreshness)
+        {
+            foreach (Candidate candidate in candidates)
+                total += candidate.weight;
+        }
 
         double roll = random.NextDouble() * total;
 
         foreach (Candidate candidate in candidates)
         {
-            roll -= candidate.weight;
+            float weight = useFreshness ? candidate.weight * Freshness(candidate.entry.room) : candidate.weight;
+            roll -= weight;
 
-            if (roll <= 0.0)
+            if (weight > 0f && roll <= 0.0)
                 return candidate;
         }
 
@@ -1024,6 +1059,7 @@ public class RoomPlanner
         record.stateAfter = NextState(state, candidate.category, longestSection);
 
         records.Add(record);
+        history.Add(record.prefab);
         CategoryCounts[(int)candidate.category]++;
 
         PlannedRoom planned = new PlannedRoom();

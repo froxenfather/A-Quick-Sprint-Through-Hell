@@ -1,9 +1,9 @@
 // Glass that shows the sky instead of what is behind it.
-// The glass is solid, so nothing behind it (like the next rooms) ever shows through. Each pixel draws the red nebula sky in the
+// The glass is solid, so nothing behind it (like the next rooms) ever shows through. Each pixel draws the VoidNebula sky in the
 // direction you are looking, and the sky is so far away that this looks exactly like clear glass onto an endless void.
 // Your glass texture is laid over the top, so it still reads as glass.
 //
-// The sky settings come from the skybox material, copied in every frame by VoidGlassSkySync.cs, so changing the sky changes the glass too.
+// The sky settings come from the VoidNebula material, copied in every frame by VoidGlassSkySync.cs, so changing VoidNebula changes the glass.
 Shader "Custom/Void Glass"
 {
     Properties

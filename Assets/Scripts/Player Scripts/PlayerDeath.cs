@@ -135,8 +135,14 @@ public class PlayerDeath : MonoBehaviour
         if (parries >= 10)
             return DeathMessages.Parried10;
 
+        if (parries >= 8)
+            return DeathMessages.Parried8;
+
         if (parries >= 5)
             return DeathMessages.Parried5;
+
+        if (parries >= 3)
+            return DeathMessages.Parried3;
 
         if (parries >= 1)
             return DeathMessages.Parried1;
@@ -165,6 +171,10 @@ public class PlayerDeath : MonoBehaviour
         }
 
         dead = true;
+
+        // saved to the active profile with the real numbers, even when the screen will show phrases
+        if (runStats.CanBeRecorded)
+            Profiles.RecordRun(runStats.BuildRecord(deathName));
 
         GameStartSequence.StatsPage page = new GameStartSequence.StatsPage
         {

@@ -3,7 +3,6 @@ using UnityEngine;
 // you feel a terrible chill crawling down your back...
 public class ConseraphVisuals : MonoBehaviour
 {
-    // found at the start if left empty
     [SerializeField] private CustomPlayerController player;
 
     [Header("Parts")]
@@ -32,7 +31,6 @@ public class ConseraphVisuals : MonoBehaviour
     // positive leans counter-clockwise as the player sees it, negative leans the other way
     [SerializeField] private float faceTilt = 10f;
 
-    // how much bigger the face gets in its second and third pose (0.1 is 10% bigger)
     [Min(0f)]
     [SerializeField] private float faceSizeGrowth = 0.1f;
 

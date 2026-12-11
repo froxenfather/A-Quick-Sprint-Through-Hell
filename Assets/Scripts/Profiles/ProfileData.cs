@@ -19,7 +19,6 @@ public class ProfileData
     public int version = 1;
     public string name = "";
 
-    // how many runs have been recorded
     public int runs;
 
     public bool hasLastRun;
@@ -31,7 +30,6 @@ public class ProfileData
     // how sprint works for this profile, PlayerDefault follows the Toggle Sprint box on the Player
     public SprintMode sprintMode;
 
-    // false: this profile uses the Player's own keybinds
     public bool hasKeybinds;
     public PlayerKeybinds keybinds = new PlayerKeybinds();
 }
@@ -51,7 +49,6 @@ public class RunRecord
     public float slideSeconds;
     public int timesBurned;
 
-    // how it ended and when
     public string death = "";
     public string date = "";
 

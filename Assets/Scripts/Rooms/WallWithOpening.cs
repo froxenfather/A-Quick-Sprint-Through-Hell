@@ -33,14 +33,10 @@ public class WallWithOpening : MonoBehaviour
     [SerializeField] private Vector2 size = new Vector2(40f, 20f);
     [SerializeField] private float thickness = 1f;
 
-    // the gate that cuts the hole.
-    // leave empty for a solid slab
     [SerializeField] private RoomGate gate;
 
     [SerializeField] private Material material;
 
-    // draws the slab's size as a cyan box in the Scene view while it is selected.
-    // off unless you want it
     [SerializeField] private bool drawOutline = false;
 
     // everything the pieces depend on, so we can tell when they are out of date

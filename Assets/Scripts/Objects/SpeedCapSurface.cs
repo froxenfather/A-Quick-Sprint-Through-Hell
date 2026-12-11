@@ -21,12 +21,9 @@ public class SpeedCapSurface : MonoBehaviour
     // burning, the sprint speed penalty and the screen overlay are the same for both
     [SerializeField] private HazardType type = HazardType.Lava;
 
-    // flat speed (m/s) the player is held to while touching this surface
     [Min(0f)]
     [SerializeField] private float maxSpeed = 5f;
 
-    // speed (m/s) the player is thrown along the surface's normal on first touch.
-    // 0 = no bounce
     [Min(0f)]
     [SerializeField] private float bounceSpeed = 10f;
 

@@ -2,18 +2,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// what shows on the screen when the player goes into a room.
-// a room can have a Tutorial UI prefab, which you design yourself in Unity's UI editor (text, images, animations), or just a Tutorial Message, which types itself out letter by letter.
-// the prefab is made when the player goes into the room and goes away when they leave, so it can be anything.
-// it stays while the player is in that room, and fades out when they go into a room with nothing.
-// it builds its own overlay canvas, so it only needs adding to an object in the scene (anywhere, for example the RoomChain object)
 public class TutorialPrompt : MonoBehaviour
 {
-    // found at the start if left empty
     [SerializeField] private RoomChain roomChain;
 
     [Header("Text (for rooms with a Tutorial Message and no prefab)")]
-    // leave empty for TextMesh Pro's default font
     [SerializeField] private TMP_FontAsset font;
 
     [Min(1f)]
@@ -22,29 +15,23 @@ public class TutorialPrompt : MonoBehaviour
     [SerializeField] private Color textColor = Color.white;
     [SerializeField] private Color outlineColor = Color.black;
 
-    // 0 is no outline, 1 is the thickest the font allows
     [Range(0f, 1f)]
     [SerializeField] private float outlineThickness = 0.25f;
 
-    // how many letters appear each second
     [Min(1f)]
     [SerializeField] private float charactersPerSecond = 30f;
 
     [Header("Place (read when the game starts)")]
-    // how far up the screen the message sits: 0 is the bottom edge, 1 is the top
     [Range(0f, 1f)]
     [SerializeField] private float heightOnScreen = 0.25f;
 
-    // how wide the message can get before it wraps onto another line (on a 1920 x 1080 screen)
     [Min(100f)]
     [SerializeField] private float width = 1400f;
 
     [Header("Fade")]
-    // how long a Tutorial UI prefab takes to fade in when the player goes into its room (a typed message doesn't fade in, it types)
     [Min(0.01f)]
     [SerializeField] private float fadeInSeconds = 1f;
 
-    // how long the old message or prefab takes to fade away when the next room has none
     [Min(0.01f)]
     [SerializeField] private float fadeOutSeconds = 0.4f;
 

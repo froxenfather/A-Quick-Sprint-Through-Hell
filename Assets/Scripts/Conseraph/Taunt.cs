@@ -1,4 +1,5 @@
 using UnityEngine;
+// add taunts here for conseraph!
 public static class Taunt
 {
 

@@ -5,9 +5,7 @@ using UnityEngine.Rendering;
 using UnityEditor;
 #endif
 
-// copies the settings of the VoidNebula material into shader globals every frame, so the Void Glass shader draws that sky.
-// VoidNebula has to stay in a folder called Resources, or it can't be found and the glass shows the skybox instead
-// nothing to put in the scene: it starts itself, in the editor and in play mode
+
 public static class VoidGlassSkySync
 {
     private static readonly int VoidColor = Shader.PropertyToID("_VoidSky_VoidColor");

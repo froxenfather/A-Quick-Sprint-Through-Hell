@@ -1,9 +1,8 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-// everything the camera does to make speed and running feel good.
-// put this on the Main Camera.
-//
+// Feels good to tgo fast doesnt it?
+
 //   FOV  the view widens as the player speeds up, and punches wider for a moment when they dash.
 //   Bob  a small up-and-down, side-to-side bob of the camera while running, so movement feels like footsteps.
 //        it moves the camera itself, not the CameraPivot above it (PlayerVisuals lowers the pivot for slides and crouches, and they would fight).
@@ -11,7 +10,6 @@ using UnityEngine.Serialization;
 [RequireComponent(typeof(Camera))]
 public class CameraFeel : MonoBehaviour
 {
-    // found on the Player above the camera if left empty
     [SerializeField] private CustomPlayerController player;
 
     // ============================================================
@@ -19,12 +17,10 @@ public class CameraFeel : MonoBehaviour
     // ============================================================
 
     [Header("FOV: speed range")]
-    // at or below this speed there is no FOV change (walk speed)
     [FormerlySerializedAs("startSpeed")]
     [Range(0f, 60f)]
     [SerializeField] private float fovStartSpeed = 12f;
 
-    // the speed the FOV reacts up to: at or above this it is the full boost (sprint speed)
     [FormerlySerializedAs("fullSpeed")]
     [Range(0f, 60f)]
     [SerializeField] private float fovFullSpeed = 20f;
@@ -33,23 +29,16 @@ public class CameraFeel : MonoBehaviour
     [Range(0f, 40f)]
     [SerializeField] private float maxFovBoost = 12f;
 
-    // degrees per second
     [Range(1f, 200f)]
     [SerializeField] private float fovChangeSpeed = 60f;
 
     [Header("FOV: dash punch")]
-    // extra degrees of FOV right after a dash.
-    // on top of the speed boost above
     [Range(0f, 60f)]
     [SerializeField] private float dashFovBoost = 25f;
 
-    // how fast the punch opens up (degrees per second).
-    // high = nearly instant
     [Range(1f, 2000f)]
     [SerializeField] private float dashFovRiseSpeed = 800f;
 
-    // how fast it settles back (degrees per second).
-    // 120 takes about a fifth of a second for the default boost
     [Range(1f, 600f)]
     [SerializeField] private float dashFovFadeSpeed = 120f;
 
@@ -57,8 +46,6 @@ public class CameraFeel : MonoBehaviour
     // BOB
     // ============================================================
 
-    // how far the camera moves up and down (meters) at full speed.
-    // the sideways sway is half of this
     [Header("Bob")]
     [Min(0f)]
     [SerializeField] private float bobAmount = 0.04f;
@@ -68,11 +55,9 @@ public class CameraFeel : MonoBehaviour
     [Min(0.5f)]
     [SerializeField] private float bobStrideLength = 3.5f;
 
-    // the flat speed (m/s) at which the bob reaches full Bob Amount
     [Min(1f)]
     [SerializeField] private float bobFullSpeed = 20f;
 
-    // how quickly the bob fades in and out when you start and stop (per second)
     [Min(0.1f)]
     [SerializeField] private float bobBlendSpeed = 8f;
 

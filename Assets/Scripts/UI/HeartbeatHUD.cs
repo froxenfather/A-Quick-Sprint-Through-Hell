@@ -1,21 +1,15 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// a beating heart on the HUD, shown only while Conseraph is hunting.
-// the three hearts in heart_sheet play in order in a quarter of a second, then it rests on the first for the rest of the second.
-// when Conseraph is hunting and closer than his catch-up distance, the beat speeds up in a straight line, up to 3.5 times as fast at his close distance.
-// put this on a Raw Image under the HUD canvas whose Texture is heart_sheet (it finds the Raw Image on its own object if the slot is empty)
+
 public class HeartbeatHUD : MonoBehaviour
 {
     [SerializeField] private RawImage heart;
 
-    // how many hearts are in the sheet, side by side
     [Min(1)]
     [SerializeField] private int frames = 3;
 
     [Header("Beat (at normal speed)")]
-    // the hearts play during this part of each beat, then it rests on the first one for the rest.
-    // 0.25 and 0.75 make a beat a second long
     [Min(0.01f)]
     [SerializeField] private float animationSeconds = 0.25f;
 
@@ -23,8 +17,6 @@ public class HeartbeatHUD : MonoBehaviour
     [SerializeField] private float restSeconds = 0.75f;
 
     [Header("Speeding up")]
-    // how many times faster the beat is at Conseraph's close distance.
-    // it grows in a straight line from 1 at his catch-up distance
     [Min(1f)]
     [SerializeField] private float maxSpeedMultiplier = 3.5f;
 

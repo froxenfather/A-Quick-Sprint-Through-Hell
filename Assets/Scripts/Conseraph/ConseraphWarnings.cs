@@ -1,22 +1,6 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
-
-// the big messages Conseraph puts in the middle of the screen.
-// put this on the Conseraph object. each message builds its own overlay, so there is nothing else to set up.
-//
-//   Chase  "here it comes..." types itself out, letter by letter, every time he starts to chase (the run starts: the player leaves a safe room).
-//          the words shake while they type, then stay a moment and fade away.
-//   Taunt  a phrase from Taunt.cs, typed in the same place and style as the chase message.
-//          every letter makes a sound (ConseraphSound).
-//          while he is not enraged: when he is within his Close Distance (Conseraph).
-//          while he is enraged: when he is parried, typed faster.
-//          each of the two kinds has its own cooldown.
-//   Manic  "DIE!!!!!" fades in from nothing once he goes manic (Mania Mode, see Conseraph), and fades away when the enrage ends.
-//          the words shake for as long as they show.
-// all the sounds (the manic sound and the taunt letters) are in ConseraphSound
-//
-// the shake is the same as the countdown timer's: the words jump to a random spot a few pixels from their place, a few times a second
 [RequireComponent(typeof(Conseraph))]
 public class ConseraphWarnings : MonoBehaviour
 {
@@ -31,10 +15,6 @@ public class ConseraphWarnings : MonoBehaviour
     // found at the start if left empty.
     // the chase warning needs it to know when the run starts
     [SerializeField] private RoomChain roomChain;
-
-    // ============================================================
-    // CHASE: "here it comes..."
-    // ============================================================
 
     [Header("Chase: text")]
     [SerializeField] private string chaseMessage = "here it comes...";
@@ -66,11 +46,7 @@ public class ConseraphWarnings : MonoBehaviour
 
     [Min(0.01f)]
     [SerializeField] private float chaseFadeOutSeconds = 1.5f;
-
-    // while the message types, it jumps to a random spot up to this far (in pixels) from its place, again and again.
-    // when the typing stops it snaps back to its place.
-    // 0 turns the jitter off.
-    // it is read every frame, so you can drag the slider during Play mode and see the change straight away
+    
     [Header("Chase: jitter")]
     [Range(0f, 40f)]
     [SerializeField] private float chaseJitterPixels = 6f;
@@ -80,9 +56,7 @@ public class ConseraphWarnings : MonoBehaviour
     [Min(1f)]
     [SerializeField] private float chaseJitterChangesPerSecond = 16f;
 
-    // ============================================================
     // TAUNTS (the words themselves are in Taunt.cs)
-    // ============================================================
 
     [Header("Taunts: timing")]
     // after a close-distance taunt starts, how long until the next one can (seconds)
@@ -101,10 +75,7 @@ public class ConseraphWarnings : MonoBehaviour
     // it fades over Chase Fade Out Seconds
     [Min(0f)]
     [SerializeField] private float tauntHoldSeconds = 1f;
-
-    // ============================================================
-    // MANIC: "DIE!!!!!"
-    // ============================================================
+    
 
     [Header("Manic: text")]
     // shown in capital letters, whatever is typed here
@@ -238,10 +209,7 @@ public class ConseraphWarnings : MonoBehaviour
         UpdateChase(deltaTime);
         UpdateManic(deltaTime);
     }
-
-    // ============================================================
-    // CHASE
-    // ============================================================
+    
 
     // the run starts, at the first safe room or a later one: the message types itself out from the first letter
     private void OnRunStarted()
@@ -334,10 +302,6 @@ public class ConseraphWarnings : MonoBehaviour
         chaseLabel.characterSpacing = chaseLetterSpacing;
     }
 
-    // ============================================================
-    // TAUNTS
-    // ============================================================
-
     // the close-distance taunt: while he hunts without being enraged, he is within his Close Distance, and the cooldown is over.
     // it waits for any message already on the screen
     private void UpdateTaunts(float deltaTime)
@@ -365,10 +329,7 @@ public class ConseraphWarnings : MonoBehaviour
         TypeMessage(Taunt.PickEnraged(), chaseCharactersPerSecond * enragedTauntSpeedMultiplier, tauntHoldSeconds, true);
         enragedTauntWait = enragedTauntCooldownSeconds;
     }
-
-    // ============================================================
-    // MANIC
-    // ============================================================
+    
 
     private void UpdateManic(float deltaTime)
     {

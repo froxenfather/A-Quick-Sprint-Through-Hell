@@ -40,18 +40,14 @@ public class GameStartSequence : MonoBehaviour
 
         public TMP_FontAsset Font;
 
-        // played as each line lands (the video's sound source ignores the pause, so it is heard)
         public AudioClip Thud;
         public float ThudVolume = 1f;
 
-        // the pause before each line appears
         public float LineDelay = 0.8f;
 
         public Color LabelColor = Color.white;
         public Color ValueColor = Color.red;
 
-        // an optional header at the very top of the screen, shown before the stats: a large title and a smaller tip under it.
-        // leave the title empty for no header
         public string HeaderTitle;
         public Color HeaderTitleColor = Color.white;
         public float HeaderTitleSize = 110f;
@@ -60,8 +56,6 @@ public class GameStartSequence : MonoBehaviour
         public float HeaderTipSize = 42f;
         public TMP_FontAsset HeaderFont;
 
-        // true: a title or tip that is too long for its box shrinks until it fits.
-        // false: it stays at its full size and runs over the screen (the Mania death wants that)
         public bool HeaderShrinkToFit = true;
     }
 

@@ -16,7 +16,6 @@ using UnityEngine;
 //              when you look down, and the animations still play on the rest of the body
 public class PlayerVisuals : MonoBehaviour
 {
-    // found on this object if left empty
     [SerializeField] private CustomPlayerController player;
 
     // ============================================================
@@ -24,14 +23,10 @@ public class PlayerVisuals : MonoBehaviour
     // ============================================================
 
     [Header("Animator")]
-    // found on the stick figure (a child of the Player) if left empty
     [SerializeField] private Animator animator;
 
-    // the controller to use.
-    // left empty, whatever the Animator already has is kept
     [SerializeField] private RuntimeAnimatorController controller;
 
-    // at or below this flat speed (m/s) the running cycle plays at Slowest Playback, at or above Top Speed it plays at Fastest Playback
     [SerializeField] private float topSpeed = 30f;
 
     [Min(0.1f)]
@@ -40,8 +35,6 @@ public class PlayerVisuals : MonoBehaviour
     [Min(0.1f)]
     [SerializeField] private float fastestPlayback = 1.4f;
 
-    // how smoothly the Speed parameter follows the real speed (seconds).
-    // higher = lazier blends
     [Min(0f)]
     [SerializeField] private float speedSmoothing = 0.08f;
 
@@ -50,7 +43,6 @@ public class PlayerVisuals : MonoBehaviour
     // ============================================================
 
     [Header("Slide: camera")]
-    // the object the camera sits on, found by Camera Pivot Name under the Player if left empty
     [SerializeField] private Transform cameraPivot;
 
     [SerializeField] private string cameraPivotName = "CameraPivot";
@@ -60,13 +52,11 @@ public class PlayerVisuals : MonoBehaviour
     [SerializeField] private float slideCameraSpeed = 8f;
 
     [Header("Slide: body tilt")]
-    // the body model that tilts: the stick figure itself, which is the object the Animator is on, if left empty
     [SerializeField] private Transform model;
 
     [SerializeField] private float slideTiltAngle = 75f;
     [SerializeField] private float slideModelPivotHeight = 1.1f;
 
-    // degrees per second
     [SerializeField] private float tiltSpeed = 540f;
 
     // ============================================================
@@ -74,12 +64,10 @@ public class PlayerVisuals : MonoBehaviour
     // ============================================================
 
     [Header("Head (first person)")]
-    // found by Head Bone Name under the Player if left empty
     [SerializeField] private Transform headBone;
 
     [SerializeField] private string headBoneName = "Neck";
 
-    // turn this off to see the head again (for a third-person test)
     [SerializeField] private bool hideHead = true;
 
     private static readonly int SpeedHash = Animator.StringToHash("Speed");

@@ -1,19 +1,7 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-// the sounds that come from Conseraph himself. put this on the Conseraph object.
-// (the background music, including the enrage song, is in MusicPlayer)
-//
-//   The toll: a bell that loops from Conseraph himself, louder the closer the player is.
-//     the volume is worked out here from the distance, so Unity's own distance fade is switched off.
-//     it fades in and out with him, so it is silent while he is invisible.
-//     he can be heard from further away while he is enraged, and much further while he is manic.
-//     that distance grows over a few seconds instead of jumping, so he fades in instead of suddenly blaring.
-//
-//   The manic warning sound: plays while "DIE!!!!!" is on the screen and gets louder as the words get stronger (ConseraphWarnings tells it how strong).
-//   The taunt letters: one sound for every letter of a taunt as it types out (ConseraphWarnings tells it when).
-//
-// leave a clip empty for no sound of that kind
+// what a time to be alive
 [RequireComponent(typeof(Conseraph))]
 public class ConseraphSound : MonoBehaviour
 {
@@ -54,25 +42,19 @@ public class ConseraphSound : MonoBehaviour
     // the volume when he is right on top of the player, while he is manic (instead of Toll Max Volume)
     [Range(0f, 1f)]
     [SerializeField] private float tollManicMaxVolume = 1f;
-
-    // when he becomes enraged or manic, how many seconds the hearing distance and the volume take to grow to the new numbers.
-    // going back down is immediate.
-    // 0 jumps straight there
+    
     [Min(0f)]
     [SerializeField] private float tollRampSeconds = 3f;
 
     [Header("Manic warning")]
-    // plays while "DIE!!!!!" is on the screen and gets louder as it gets stronger
     [SerializeField] private AudioClip manicSound;
 
     [Range(0f, 1f)]
     [SerializeField] private float manicMaxVolume = 1f;
 
-    // ticked: the sound loops for as long as the words are showing
     [SerializeField] private bool manicLoopSound = true;
 
     [Header("Taunt letters")]
-    // plays once for every letter that appears in a taunt (spaces are silent)
     [SerializeField] private AudioClip tauntLetterSound;
 
     [Range(0f, 1f)]
@@ -118,8 +100,6 @@ public class ConseraphSound : MonoBehaviour
         manicSoundPlayer.Stop();
     }
 
-    // how strong the "DIE!!!!!" words are on the screen, 0 to 1: the sound plays while it is above 0 and gets louder with it.
-    // ConseraphWarnings calls this every frame
     public void SetManicLevel(float level)
     {
         manicSoundPlayer.Set(level, manicMaxVolume);
@@ -134,7 +114,6 @@ public class ConseraphSound : MonoBehaviour
 
     private void Start()
     {
-        // Conseraph switches himself off when there is no player, and then there is no distance to go by
         if (!conseraph.enabled)
         {
             enabled = false;
@@ -152,7 +131,6 @@ public class ConseraphSound : MonoBehaviour
 
         float distance = conseraph.DistanceToPlayer;
 
-        // manic first, then enraged, then normal: each has its own hearing distance and its own volume on top of the player
         float range = tollHearingRange;
         float maxVolume = tollMaxVolume;
 

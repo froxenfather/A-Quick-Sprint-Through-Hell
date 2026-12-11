@@ -2,10 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Video;
 
-// the flat object at the bottom of the lobby's chute.
-// when the player touches it the game starts:
-// controls freeze, the intro video plays full screen while the next scene loads, then the next scene begins (see GameStartSequence)
-// needs a Collider set to Is Trigger (one is set up for you when the script is first added)
 [RequireComponent(typeof(Collider))]
 public class Portal : MonoBehaviour
 {
@@ -18,11 +14,6 @@ public class Portal : MonoBehaviour
     // leave them all empty to skip the video
     [SerializeField] private VideoClip[] introVideos = new VideoClip[5];
 
-    // the old single video slot.
-    // a video in it is moved into the list the first time this is loaded in the editor
-    [SerializeField, HideInInspector] private VideoClip introVideo;
-
-    // seconds for the screen to fade from black to clear once the next scene has started
     [Min(0f)]
     [SerializeField] private float fadeInSeconds = 1f;
 
@@ -31,27 +22,6 @@ public class Portal : MonoBehaviour
     private void Reset()
     {
         GetComponent<Collider>().isTrigger = true;
-    }
-
-    private void OnValidate()
-    {
-        if (introVideo == null)
-            return;
-
-        // move the old single video into the first empty slot
-        if (introVideos == null || introVideos.Length == 0)
-            introVideos = new VideoClip[5];
-
-        for (int i = 0; i < introVideos.Length; i++)
-        {
-            if (introVideos[i] == null)
-            {
-                introVideos[i] = introVideo;
-                break;
-            }
-        }
-
-        introVideo = null;
     }
 
     // a random video from the filled slots, or none if they are all empty

@@ -12,12 +12,8 @@ public class TutorialPickup : MonoBehaviour
     [SerializeField] private float volume = 0.8f;
 
     [Header("Look")]
-    // degrees per second it spins.
-    // 0 keeps it still
     [SerializeField] private float spinSpeed = 90f;
 
-    // how far it moves up and down, and how fast.
-    // 0 keeps it still
     [SerializeField] private float bobHeight = 0.25f;
     [SerializeField] private float bobSpeed = 2f;
 

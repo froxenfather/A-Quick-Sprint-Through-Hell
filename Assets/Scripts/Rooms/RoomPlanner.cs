@@ -39,8 +39,6 @@ public class RoomEntry
     [Range(0f, 10f)]
     public float weight = 1f;
 
-    // how many rooms this one counts as on the Rooms counter when the player goes through it.
-    // 1 is normal, 3 makes the counter go up by 3
     [Min(1)]
     public int roomsCounted = 1;
 }

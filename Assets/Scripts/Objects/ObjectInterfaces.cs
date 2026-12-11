@@ -8,9 +8,7 @@ namespace IObjects
         void SwitchOn();
         void SwitchOff();
     }
-
-    // something that reacts when the player touches it (the launch pad is one).
-    // CustomPlayerController calls this
+    
     public interface IPlayerContact
     {
         void OnPlayerContact(CustomPlayerController player);

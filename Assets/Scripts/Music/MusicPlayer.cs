@@ -22,8 +22,6 @@ using UnityEngine;
 // and add one line to Update. a song that just starts and stops can use AudioKit.FadedSong, like the run music does
 public class MusicPlayer : MonoBehaviour
 {
-    // found at the start if left empty.
-    // only needed for the enrage song: with no Conseraph in the scene, it never plays
     [SerializeField] private Conseraph conseraph;
 
     // ============================================================
@@ -37,18 +35,12 @@ public class MusicPlayer : MonoBehaviour
     // (filled in for you when this component is added in the Inspector)
     [SerializeField] private AudioClip runMusic;
 
-    // the volume the song fades up to.
-    // it can be changed while playing
     [Range(0f, 1f)]
     [SerializeField] private float runVolume = 0.578f;
 
-    // seconds the song takes to fade in from silence up to Run Volume.
-    // 0 starts it at full volume straight away
     [Range(0f, 30f)]
     [SerializeField] private float runFadeInSeconds = 10f;
 
-    // seconds the song takes to fade out to silence when the player goes into a safe room, and then it stops.
-    // 0 stops it at once
     [Range(0f, 30f)]
     [SerializeField] private float runFadeOutSeconds = 2f;
 
@@ -57,9 +49,6 @@ public class MusicPlayer : MonoBehaviour
     // ============================================================
 
     [Header("Enrage song")]
-    // the enrage mode music.
-    // leave empty for no music.
-    // (filled in for you when this component is added in the Inspector)
     [SerializeField] private AudioClip enrageSong;
 
     [Range(0f, 1f)]
@@ -78,13 +67,9 @@ public class MusicPlayer : MonoBehaviour
     [Min(1f)]
     [SerializeField] private float enrageFinalLoopSeconds = 10f;
 
-    // how long the song takes to fade in from silence once he is enraged (seconds).
-    // 0 starts it at full volume straight away
     [Min(0f)]
     [SerializeField] private float enrageFadeInSeconds = 1f;
 
-    // how long the song takes to fade out when the enrage ends (seconds).
-    // 0 cuts it off
     [Min(0f)]
     [SerializeField] private float enrageFadeOutSeconds = 0f;
 

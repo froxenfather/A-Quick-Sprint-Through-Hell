@@ -6702,7 +6702,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1599291654
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6801,8 +6801,8 @@ MonoBehaviour:
   aiEnabled: 1
   catchUpDistance: 150
   closeDistance: 60
-  normalSpeed: 30
-  closeSpeed: 20
+  normalSpeed: 45
+  closeSpeed: 35
   catchUpGrowth: 1
   maxCatchUpSpeed: 80
   acceleration: 20

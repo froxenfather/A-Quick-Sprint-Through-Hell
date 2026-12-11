@@ -2,46 +2,31 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// black burn marks across the screen that get worse the more the player is burnt.
-// put this on the Player, next to PlayerBurn
-
-// it builds its own screen overlay when the game starts, so there is nothing to set up in the scene, and it draws its own
-// textures from noise, so there are no image files either.
-// every burn adds a mark, the marks grow as the burn level rises, and the edges of the screen darken.
-// healing fades it all away
 public class BurnOverlay : MonoBehaviour
 {
     [SerializeField] private PlayerBurn burn;
 
     [Header("Burn marks")]
-    // most marks on screen at once.
-    // older ones go first
     [Min(1)]
     [SerializeField] private int maxMarks = 40;
 
-    // mark size as a fraction of the screen height, at the first burn and at full burn
     [Range(0.05f, 1f)]
     [SerializeField] private float smallestMarkSize = 0.18f;
 
     [Range(0.05f, 2f)]
     [SerializeField] private float largestMarkSize = 0.7f;
 
-    // how fast the marks grow to the size for the current burn level
     [Min(0.1f)]
     [SerializeField] private float growSpeed = 3f;
 
     [Header("Darkness")]
-    // how dark the whole screen gets at full burn.
-    // it rises in a straight line with the burn level
     [Range(0f, 1f)]
     [SerializeField] private float screenDarkness = 0.5f;
 
-    // how dark the edges of the screen get at full burn
     [Range(0f, 1f)]
     [SerializeField] private float edgeDarkness = 0.85f;
 
     [Header("Healing")]
-    // seconds the overlay takes to fade away when we heal
     [Min(0.05f)]
     [SerializeField] private float healFadeTime = 0.6f;
 

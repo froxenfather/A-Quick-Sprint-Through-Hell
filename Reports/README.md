@@ -176,3 +176,13 @@
 ## 11/17/2026
 - Tutorial for the game has been implemented
 - Saferooms are here
+
+## 11/18-11/28
+- Main Game start implementation, 
+- New Rooms from Jacob, Calvin.
+
+## 12/5/2026
+- 5 new Void Rooms added
+- Textures and Shaders Compiled for game
+
+# 12/8/2026 Innovation Fair!

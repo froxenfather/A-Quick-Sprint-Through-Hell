@@ -11,14 +11,12 @@ using UnityEngine;
 // put this on the RoomChain object (or any object in TheFactory)
 public class VoidWatch : MonoBehaviour
 {
-    // found at the start if left empty
     [SerializeField] private RoomChain roomChain;
     [SerializeField] private PlayerDeath playerDeath;
 
     [Header("Text")]
     [SerializeField] private string message = "Let Go";
 
-    // the font (Midnight Spree, the scary one, filled in for you)
     [SerializeField] private TMP_FontAsset font;
 
     [Min(1f)]
@@ -27,45 +25,31 @@ public class VoidWatch : MonoBehaviour
     [SerializeField] private Color textColor = new Color(0.6f, 0.2f, 1f);
     [SerializeField] private Color outlineColor = Color.black;
 
-    // 0 is no outline, 1 is the thickest the font allows
     [Range(0f, 1f)]
     [SerializeField] private float outlineThickness = 0.2f;
 
     [Header("Timing")]
-    // how long the player can be outside the room before "Let Go" starts to appear (seconds)
     [Min(0f)]
     [SerializeField] private float graceSeconds = 0.5f;
 
-    // how long "Let Go" takes to go from nothing to full, after the grace period.
-    // at full the player dies to the void
     [Min(0.1f)]
     [SerializeField] private float fadeInSeconds = 5f;
 
-    // how long it takes to fade away when the player gets back inside
     [Min(0.01f)]
     [SerializeField] private float clearSeconds = 0.4f;
 
     [Header("Sound")]
-    // plays while "Let Go" is on the screen, and gets louder as it gets stronger: silent when it starts, at Max Volume when it is full.
-    // it fades back down when the player gets back inside.
-    // leave empty for no sound
     [SerializeField] private AudioClip consumeSound;
 
     [Range(0f, 1f)]
     [SerializeField] private float maxVolume = 1f;
 
-    // ticked: the sound loops for as long as the words are showing.
-    // unticked: it plays once, so use a sound that is at least as long as the fade
     [SerializeField] private bool loopSound = true;
 
-    // the same jitter as the countdown timer: the words jump to a random spot up to this far (in pixels) from their place, again and again, for as long as they are showing.
-    // 0 turns the jitter off.
-    // it is read every frame, so you can drag the slider during Play mode and see the change straight away
     [Header("Jitter")]
     [Range(0f, 40f)]
     [SerializeField] private float jitterPixels = 6f;
 
-    // how many times a second they jump to a new spot (the timer's clock changes picture 16 times a second while it animates)
     [Min(1f)]
     [SerializeField] private float jitterChangesPerSecond = 16f;
 

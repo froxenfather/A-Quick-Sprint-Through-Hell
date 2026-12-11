@@ -6,27 +6,21 @@ public class Flashlight : MonoBehaviour
 {
     [SerializeField] private Color color = new Color(1f, 0.95f, 0.85f);
 
-    // how bright.
-    // light fades quickly with distance, so far walls need a big number
     [Min(0f)]
     [SerializeField] private float intensity = 60f;
 
-    // how far (meters) the light reaches
     [Min(0f)]
     [SerializeField] private float range = 45f;
 
-    // how wide the cone is, in degrees
     [Range(1f, 179f)]
     [SerializeField] private float coneAngle = 65f;
 
-    // the part of the cone at full brightness, the rest fades out to the edge
     [Range(0f, 179f)]
     [SerializeField] private float brightAngle = 30f;
 
     // where it is held compared to the camera: right, up, forward
     [SerializeField] private Vector3 offset = new Vector3(0f, -0.2f, 0f);
 
-    // shadows look better but cost frame rate
     [SerializeField] private bool castShadows = false;
 
     private Light spot;

@@ -1,42 +1,23 @@
 using UnityEngine;
 
-// all of the player's sounds.
-// put this on the Player, next to CustomPlayerController
-
-//   - Footsteps: one every strideLength meters while running on the ground (so faster running means faster steps)
-//   - One-shots: jump, dash, wall jump, and touching lava or an electric wall
-//   - Loops: the wall run scrape and the wall slide hiss, faded in while they are happening and out when they stop
-//   - Wind: gets louder the faster the player goes. it uses the player's whole speed (falling counts), so dropping down the chute is loud.
-//     it loops with a crossfade, so a clip that doesn't loop cleanly still sounds seamless (see AudioKit.CrossfadeLoop).
-//     the clip has to be longer than a few seconds
-
-// every slot is optional: an empty one is just silent (the lobby has no wind clip, so no wind)
 public class PlayerAudio : MonoBehaviour
 {
     [SerializeField] private CustomPlayerController player;
 
-    // optional.
-    // without it, the hazard sounds don't play
     [SerializeField] private PlayerBurn burn;
 
     [Header("Footsteps")]
-    // several variations, picked at random (never the same one twice in a row)
     [SerializeField] private AudioClip[] footsteps;
 
-    // meters travelled per step.
-    // bigger = slower steps
     [Min(0.5f)]
     [SerializeField] private float strideLength = 3.5f;
 
-    // no steps below this flat speed (m/s), so standing still or shuffling is silent
     [Min(0f)]
     [SerializeField] private float minStepSpeed = 1.5f;
 
     [Range(0f, 1f)]
     [SerializeField] private float footstepVolume = 0.45f;
 
-    // pitch of the footsteps.
-    // 1 = as recorded, lower = deeper and heavier, higher = lighter and sharper
     [Range(0.5f, 2f)]
     [SerializeField] private float footstepPitch = 1f;
 
@@ -50,7 +31,6 @@ public class PlayerAudio : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float effectsVolume = 0.7f;
 
-    // each sound is played slightly higher or lower by up to this much, so repeats don't sound identical
     [Range(0f, 0.5f)]
     [SerializeField] private float pitchVariation = 0.08f;
 
@@ -58,25 +38,19 @@ public class PlayerAudio : MonoBehaviour
     [SerializeField] private AudioClip wallRunLoop;
     [SerializeField] private AudioClip wallSlideLoop;
 
-    // the ground slide: kept soft and smooth, quieter than the wall sounds
     [SerializeField] private AudioClip slideLoop;
 
     [Range(0f, 1f)]
     [SerializeField] private float loopVolume = 0.5f;
 
-    // how fast a loop fades in and out (volume per second)
     [Min(0.1f)]
     [SerializeField] private float loopFadeSpeed = 6f;
 
     [Header("Wind")]
-    // leave empty for no wind
     [SerializeField] private AudioClip windClip;
 
-    // below this speed (m/s) there is no wind at all
     [SerializeField] private float windStartSpeed = 30f;
 
-    // at this speed (m/s) the wind is at Wind Max Volume.
-    // in between it rises in a straight line
     [SerializeField] private float windFullVolumeSpeed = 70f;
 
     [Range(0f, 1f)]
@@ -88,8 +62,6 @@ public class PlayerAudio : MonoBehaviour
     [Min(0.1f)]
     [SerializeField] private float windCrossfadeSeconds = 8.5f;
 
-    // how quickly the volume follows the speed.
-    // higher = snappier, 0 = the volume never changes
     [Min(0f)]
     [SerializeField] private float windVolumeSmoothing = 6f;
 

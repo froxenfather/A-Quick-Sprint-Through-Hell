@@ -9,54 +9,39 @@ public class CountdownTimerHUD : MonoBehaviour
     [SerializeField] private RoomChain roomChain;
     [SerializeField] private Image clockImage;
 
-    // the clock pictures in order.
     [SerializeField] private Sprite[] clockFrames = new Sprite[8];
 
     [SerializeField] private TMP_Text timeText;
 
-    // how long the countdown starts from, in seconds.
     [Min(1f)]
     [SerializeField] private float durationSeconds = 310f;
 
     [Header("Time text")]
-    // the digits are black with a thick outline.
-    // the outline is drawn by the font's material, which is set up when the game starts
     [SerializeField] private Color textColor = Color.black;
     [SerializeField] private Color outlineColor = Color.red;
 
-    // 0 is no outline, 1 is the thickest the font allows.
-    // if the outline looks cut off at the edges, make the font asset with a bigger padding
     [Range(0f, 1f)]
     [SerializeField] private float outlineThickness = 0.15f;
 
-    // shown instead of the time while the clock is not counting down (before the player goes through the first door of the chute)
     [SerializeField] private string idleMessage = "UR GOOD";
 
     [Header("Enraged text")]
-    // flashes when Conseraph becomes enraged (the timer reached 00:00).
-    // after that the text is how far he is from the player
     [SerializeField] private string runMessage = "RUN!!!";
 
-    // how long the message flashes before the distance takes over (seconds)
     [Min(0f)]
     [SerializeField] private float runFlashSeconds = 2f;
 
-    // how many times a second the message blinks on and off
     [Min(0.5f)]
     [SerializeField] private float runFlashesPerSecond = 4f;
 
     [Header("Clock animation")]
-    // the clock does one full loop of its pictures every this many seconds
     [Min(0.1f)]
     [SerializeField] private float cycleSeconds = 1f;
 
-    // the pictures play during this part of each cycle, then it rests on the first picture for the rest
     [Min(0.05f)]
     [SerializeField] private float animationSeconds = 0.5f;
 
     [Header("Tick sound")]
-    // played once per second while the countdown shows this many seconds or fewer, down to 00:00.
-    // leave empty for no tick
     [SerializeField] private AudioClip tickSound;
 
     [Min(0)]
@@ -65,9 +50,6 @@ public class CountdownTimerHUD : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float tickVolume = 1f;
 
-    // the most (in pixels) the group moves away from its place on each picture change.
-    // 0 turns the jitter off
-    // it is read every frame, so you can drag the slider during Play mode and see the change straight away
     [Header("Jitter")]
     [Range(0f, 40f)]
     [SerializeField] private float jitterPixels = 6f;

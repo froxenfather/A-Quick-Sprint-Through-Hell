@@ -56,13 +56,10 @@ public class CustomPlayerController : MonoBehaviour
     [SerializeField] private float walkSpeed = 12f;
     [SerializeField] private float sprintSpeed = 25f;
 
-    // how quickly velocity approaches target movement speed
     [SerializeField] private float groundAccel = 100f;
 
-    // deceleration when already moving faster than our desired speed
     [SerializeField] private float groundOverspeedDecel = 30f;
 
-    // deceleration when no movement input is held
     [SerializeField] private float groundFriction = 200f;
 
     // brief friction-free window after landing
@@ -72,13 +69,10 @@ public class CustomPlayerController : MonoBehaviour
     [Header("Air Movement")]
     [SerializeField] private float jumpVelocity = 25f;
 
-    // downward acceleration in m/s^2
     [SerializeField] private float gravity = 60f;
 
-    // horizontal acceleration while airborne
     [SerializeField] private float airControl = 50f;
 
-    // prevent infinite horizontal air acceleration
     [SerializeField] private float maxAirSpeed = 20f;
 
     // how fast horizontal speed bleeds off when above maxAirSpeed
@@ -93,8 +87,6 @@ public class CustomPlayerController : MonoBehaviour
     [SerializeField] private float coyoteTime = 0.3f;
 
     [Header("Slide")]
-    // friction while sliding.
-    // way lower than groundFriction so momentum carries
     [SerializeField] private float slidingGroundFriction = 4f;
 
     // speed added the moment a slide starts...
@@ -105,8 +97,6 @@ public class CustomPlayerController : MonoBehaviour
     [Range(0f, 60f)]
     [SerializeField] private float slideBoostMaxSpeed = 26f;
 
-    // minimum speed (m/s, same units as walkSpeed/sprintSpeed) needed to START a slide (grounded OR airborne).
-    // too slow and we crouch instead
     [Range(0f, 30f)]
     [SerializeField] private float slideMinSpeed = 15f;
 
@@ -115,8 +105,6 @@ public class CustomPlayerController : MonoBehaviour
     // w/S do nothing at all while sliding
     [SerializeField] private float slideSteerAccel = 50f;
 
-    // multiplier on gravity pulling us DOWN a slope while sliding.
-    // 1 = plain g * sin(angle)
     [SerializeField] private float slideSlopeGravityScale = 1f;
 
     // same, but for slowing us down going UP a slope.
@@ -131,7 +119,6 @@ public class CustomPlayerController : MonoBehaviour
     // no new slide can start before it runs out, and a jump inside it is a slide jump
     [SerializeField] private float slideGrace = 0.5f;
 
-    // extra horizontal speed a slide jump gives
     [SerializeField] private float slideJumpBoost = 8f;
 
     // landing on the ground while sliding in the air turns some of the fall speed into forward speed
@@ -139,7 +126,6 @@ public class CustomPlayerController : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float slideLandingBoostScale = 0.3f;
 
-    // hard cap (m/s) on that landing boost, so a very tall drop can't launch you
     [SerializeField] private float slideLandingBoostMax = 100f;
 
     // gravity multiplier while sliding in the AIR: 4 = four times normal gravity, 1 = off
@@ -156,7 +142,6 @@ public class CustomPlayerController : MonoBehaviour
     [Range(0f, 100f)]
     [SerializeField] private float dashDirectionInfluence = 100f;
 
-    // speed (m/s) added to our current flat speed by a dash
     [SerializeField] private float dashSpeedBonus = 5f;
 
     // a dash never leaves us slower than this, so it is still useful from a standstill.
@@ -164,13 +149,9 @@ public class CustomPlayerController : MonoBehaviour
     [SerializeField] private float dashMinSpeedSprint = 35f;
     [SerializeField] private float dashMinSpeedWalk = 20f;
 
-    // how many dashes we can bank.
-    // each dash uses one charge, and dashes can be done as fast as the button is pressed while we have charges
     [Min(1)]
     [SerializeField] private int maxDashCharges = 3;
 
-    // seconds to earn one charge back.
-    // charges come back one at a time
     [Min(0.01f)]
     [SerializeField] private float dashRechargeTime = 5f;
 
@@ -187,11 +168,8 @@ public class CustomPlayerController : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float wallJumpHeight = 8f;
 
-    // flat speed added straight away from the wall (along the wall normal)
     [SerializeField] private float wallJumpPushAway = 25f;
 
-    // flat speed added along the wall, in the direction we're facing
-    // defaults to the same value as slideJumpBoost
     [SerializeField] private float wallJumpForwardBoost = 5f;
 
     // how far off "looking parallel to the wall" we can be and still wall jump.
@@ -205,16 +183,11 @@ public class CustomPlayerController : MonoBehaviour
     // a kick from outside the look range is just up and straight away from the wall: the sideways boost along the wall (wallJumpForwardBoost) only happens when we are looking along it
     [SerializeField] private bool wallJumpAnyDirection = true;
 
-    // how close (meters, from the capsule surface, on top of skinWidth) a wall must be to count
     [SerializeField] private float wallDetectDistance = 0.15f;
 
-    // how many horizontal directions we probe around the capsule.
-    // more = catches walls at odd angles better
     [Range(4, 16)]
     [SerializeField] private int wallProbeDirections = 8;
 
-    // a surface only counts as a wall if abs(normal.y) is at most this.
-    // 0 = perfectly vertical
     [Range(0f, 1f)]
     [SerializeField] private float wallMaxNormalY = 0.25f;
 
@@ -229,7 +202,6 @@ public class CustomPlayerController : MonoBehaviour
     [SerializeField] private float wallSlipGravityScale = 0.7f;
 
     [Header("Wall Run")]
-    // flat speed (m/s) needed to start AND keep a wall run, on top of holding sprint and meeting every wall jump requirement
     [SerializeField] private float wallRunMinSpeed = 10f;
 
     // seconds of wall running allowed before Y unpauses and we slip down the wall as normal
@@ -237,33 +209,25 @@ public class CustomPlayerController : MonoBehaviour
     [SerializeField] private float wallRunGracePeriod = 1.5f;
 
     [Header("Crouch")]
-    // what pressing slide does instead, if we're too slow to slide (or not moving at all)
     [SerializeField] private float crouchSpeed = 5f;
 
-    // capsule height while crouching.
-    // standing height is read from the CapsuleCollider itself at Awake
     [SerializeField] private float crouchHeight = 1.2f;
 
     [Header("Collision")]
     [SerializeField] private LayerMask collisionMask = 503;
 
-    // small gap maintained between capsule and surfaces
-    // helps avoid floating point collision jitter
     [SerializeField] private float skinWidth = 0.03f;
 
     [SerializeField] private float maxSlopeAngle = 60f;
     [SerializeField] private float stepHeight = 0.4f;
 
-    // how far we try to "stick" downward while already grounded
     [SerializeField] private float groundSnapDistance = 0.3f;
 
-    // small landing detection distance while airborne
     [SerializeField] private float groundProbeDistance = 0.05f;
 
     // uphill slopes above this angle can launch us when we leave them
     [SerializeField] private float launchSlopeAngle = 20f;
 
-    // maximum collision-and-slide attempts in one FixedUpdate
     [SerializeField] private int maxBumps = 4;
 
     [Header("Pushing Rigidbodies")]
@@ -460,6 +424,12 @@ public class CustomPlayerController : MonoBehaviour
     // dash charges for the HUD (1.6 means one full charge plus 60% of the next)
     public int MaxDashCharges => maxDashCharges;
     public float DashCharges => dashCharges;
+
+    // fills every dash charge back up, for pickups
+    public void RestoreDashCharges()
+    {
+        dashCharges = maxDashCharges;
+    }
 
     // the flat direction of the last dash, as a unit vector.
     // it is set just before Dashed fires, so a listener can read where the dash went

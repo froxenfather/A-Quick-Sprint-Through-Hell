@@ -1,17 +1,12 @@
 using TMPro;
 using UnityEngine;
 
-// types a text out letter by letter when it appears.
-// put it on a TextMesh Pro text inside a room's Tutorial UI prefab.
-// every text can have its own speed and delay, so a message can build up piece by piece
 [RequireComponent(typeof(TMP_Text))]
 public class TypewriterText : MonoBehaviour
 {
-    // how many letters appear each second
     [Min(1f)]
     [SerializeField] private float charactersPerSecond = 30f;
 
-    // how long to wait before the first letter (seconds)
     [Min(0f)]
     [SerializeField] private float startDelaySeconds = 0f;
 

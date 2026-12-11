@@ -1,23 +1,14 @@
 using UnityEngine;
 using UnityEngine.UI;
-
-// the freeze frame when the player parries Conseraph.
-// the moment the parry lands a hit sound plays, the screen flashes and time stops for a moment.
-// when it ends, his flight and the player's throw begin (both were already set going, they just wait for time to run again).
-// his own Parry Sound then plays as he starts to fly.
-// put this on the Conseraph object
+// DENY THE LIE
 [RequireComponent(typeof(Conseraph))]
 public class ParryImpact : MonoBehaviour
 {
     [Header("Freeze")]
-    // how long time stands still (seconds, in real time).
-    // 0 turns the freeze off, the sound and the flash still happen
     [Min(0f)]
     [SerializeField] private float freezeSeconds = 0.15f;
 
     [Header("Sound")]
-    // plays the moment the parry lands, before the freeze.
-    // leave empty for no sound
     [SerializeField] private AudioClip hitSound;
 
     [Range(0f, 1f)]
@@ -27,11 +18,9 @@ public class ParryImpact : MonoBehaviour
     // the colour of the flash (its own opacity is ignored, the strength below decides)
     [SerializeField] private Color flashColor = Color.white;
 
-    // how bright the flash is at its brightest, 0 is nothing and 1 is a solid screen
     [Range(0f, 1f)]
     [SerializeField] private float flashStrength = 0.85f;
 
-    // how long the flash takes to fade out once the freeze is over (seconds)
     [Min(0.01f)]
     [SerializeField] private float flashFadeSeconds = 0.25f;
 

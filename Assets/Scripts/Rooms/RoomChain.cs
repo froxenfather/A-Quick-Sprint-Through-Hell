@@ -10,9 +10,6 @@ using UnityEngine.ProBuilder;
 // keep this object's scale at (1, 1, 1)
 public class RoomChain : MonoBehaviour
 {
-    // the room every run starts with (the chute).
-    // it is placed first with its Entry on this object, and the generator carries on from its Exit
-    // leave empty to start with a normal random room
     [Header("Start")]
     [SerializeField] private Room starterRoom;
 
@@ -22,60 +19,33 @@ public class RoomChain : MonoBehaviour
     // ...and this far in front of it along the gate's blue arrow, facing the arrow and looking straight down
     [SerializeField] private float spawnDistanceInFront = 1f;
 
-    // the music: RoomChain tells it to start the run music when the run starts and to stop it when the player goes into a safe room (all the songs and their settings are in MusicPlayer).
-    // found on this object, or anywhere in the scene, if left empty
     [Header("Music")]
     [SerializeField] private MusicPlayer musicPlayer;
 
     [Header("Tutorial")]
-    // ticked: the Tutorial Rooms below are built first.
-    // unticked: they are skipped, and the first room after the starter room is a safe room from the Safe Rooms list instead
     [SerializeField] private bool tutorialEnabled = true;
-
-    // rooms that are built right after the starter room, in this order, before any random room.
-    // the last one should be a safe room (tick Safe Room on its Room component), because leaving the first safe room is what starts the run.
-    // leave empty to skip the tutorial: the run then starts when the player leaves the starter room
+    
     [SerializeField] private Room[] tutorialRooms = new Room[0];
-
-    // the safe rooms.
-    // with the tutorial off, the first room after the starter room is always one of these, picked by weight like the other lists (1 is normal, 0 means never).
-    // every room in this list works as a safe room, whether or not its own Safe Room box is ticked
+    
     [Header("Rooms (safe rooms)")]
     [SerializeField] private RoomEntry[] safeRooms;
 
-    // safe room goals: the door number of the first safe room, counted from the last safe room.
-    // 30 means 29 rooms and then a guaranteed safe room from the Safe Rooms list behind door 30.
-    // 0 turns goals off, so safe rooms only appear where described above.
-    // rooms are counted like the Rooms counter: a room that counts as 3 counts 3, and safe, tutorial and starter rooms don't count.
-    // near a goal, a room or up/down section that would jump past it is not picked, so the safe room comes right on the number.
-    // the planning is in RoomPlanner (see "SAFE ROOM GOALS" there)
+   
     [Header("Safe room goals (0 = off)")]
     [Min(0)]
     [SerializeField] private int roomsToFirstSafeRoom = 0;
 
-    // each goal asks for this many more rooms than the one before it: a first goal of 30 and 5 here gives 30, 35, 40, 45...
-    // 0 keeps every goal the same
     [Min(0)]
     [SerializeField] private int extraRoomsPerSafeRoom = 5;
 
-    // the first stretch whose safe room door would reach this number ends at this door with the Finale Room instead.
-    // with 30 and 5 that is the stretch after the safe room at door 95, so door 100 is the finale.
-    // nothing is built after the finale room.
-    // 0 means no finale
+  
     [Header("Finale (needs safe room goals)")]
     [Min(0)]
     [SerializeField] private int finaleDoor = 100;
 
-    // the room behind the finale door.
-    // it needs an Entry and an Exit gate like any room, and is where the portal to the finale scene goes.
-    // tick Safe Room on it to stop the timer and Conseraph when the player goes in.
-    // leave empty for no finale, safe rooms then carry on past the finale door
     [SerializeField] private Room finaleRoom;
 
-    // the room that always comes right before a goal safe room, and before the finale (not before the opening safe room).
-    // it counts as one of the doors: with a first goal of 30, the hallway is behind door 29 and the safe room behind door 30.
-    // it is only placed where the safe room also fits after it, and the two always arrive.
-    // leave empty for no hallway
+
     [Header("Hallway before safe room (needs safe room goals)")]
     [SerializeField] private Room safeRoomHallway;
 
@@ -89,16 +59,13 @@ public class RoomChain : MonoBehaviour
     [SerializeField] private RoomEntry[] downTransitions;
 
     [Header("Rooms (inside an up or down section)")]
-    // after an up transition, 1 to 3 rooms come from this list
     [SerializeField] private RoomEntry[] upRooms;
 
-    // then one of these brings the level back to normal
     [SerializeField] private RoomEntry[] upReturns;
 
     [SerializeField] private RoomEntry[] downRooms;
     [SerializeField] private RoomEntry[] downReturns;
 
-    // how many rooms an up or down section lasts, rolled between these two (both included)
     [Header("Up/Down Configuration")]
     [Min(1)]
     [SerializeField] private int sectionRoomsMin = 1;
@@ -141,51 +108,37 @@ public class RoomChain : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float gateTolerance = 5f;
 
-    // how far it may overlap any other room before it counts as overlapping
     [Min(0f)]
     [SerializeField] private float overlapTolerance = 0.25f;
 
-    // when no room fits, how many rooms in a row may be taken back to try something else
     [Min(0)]
     [SerializeField] private int maxBacktracks = 6;
 
     [Header("Streaming")]
-    // found automatically if left empty
     [SerializeField] private Transform player;
 
-    // rooms kept built in front of the room the player is in
     [Min(1)]
     [SerializeField] private int roomsAhead = 3;
 
-    // rooms kept behind it before they get deleted
     [Min(0)]
     [SerializeField] private int roomsBehind = 1;
 
     [Header("Gate colors")]
-    // ticked: every room that spawns gets the gate material below on all of its gates, entrances and exits alike.
-    // unticked: gates keep the colors they have in their prefabs (blue entrances, orange exits)
     [SerializeField] private bool cautionGates = true;
 
-    // the material for the gates (the caution stripes).
-    // filled in with caution_stripes in the editor if it is left empty, and ProBuilder's own default is used if there is still nothing
     [SerializeField] private Material gateMaterial;
 
     [Header("Entry seal")]
-    // the wall that fills a room's Entry once the player is through it.
-    // uses ProBuilder's default if empty
     [SerializeField] private Material sealMaterial;
 
     [Min(0.01f)]
     [SerializeField] private float sealThickness = 1f;
 
-    // how many rooms behind the player an Entry has to be before it seals
-    // 0 seals a room's Entry as soon as the player is through it.
-    // 1 seals it once the player is through the room's Exit as well
+    
     [Min(0)]
     [SerializeField] private int sealRoomsBehind = 1;
 
-    // only used when Seal Rooms Behind is 0.
-    // how far past the Entry gate the player has to be before it seals, so the wall never appears inside them
+
     [Min(0f)]
     [SerializeField] private float sealDistance = 2f;
 
@@ -203,7 +156,6 @@ public class RoomChain : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float dripsPerRoom = 0.004f;
 
-    // the most that is ever added to each, however long the run goes
     [Min(0f)]
     [SerializeField] private float mostWearAdded = 1f;
 
@@ -213,22 +165,13 @@ public class RoomChain : MonoBehaviour
     private static readonly int DripsAdded = Shader.PropertyToID("_FactoryDripsAdded");
 
     [Header("Debug")]
-    // starts the countdown timer at Debug Timer Seconds instead of the full time, and doesn't play the song.
-    // that way the end of a run (Conseraph becoming enraged) can be watched without waiting.
-    // the timer still starts when the player leaves the starter room.
-    // leave this off for the real game
     [SerializeField] private bool debugMode = false;
 
-    // where the timer starts from while debug mode is on (seconds)
     [Min(1f)]
     [SerializeField] private float debugTimerSeconds = 5f;
 
-    // draws every room's footprint in the Scene view (green), and the last room that didn't fit (red).
-    // off unless you want it
     [SerializeField] private bool drawFootprints = false;
 
-    // draws the green and red gate rectangles and arrows on every room's gates in the Scene view.
-    // untick to hide them all at once
     [SerializeField] private bool showGateGizmos = true;
 
     // how many rooms Simulate Rooms places (right-click the RoomChain component to run it)

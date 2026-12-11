@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// a pickup that heals the player fully when they walk into it: no burn, and the sprint speed back to what it was at the start
+// a pickup that heals the player fully when they walk into it: no burn, the sprint speed back to what it was at the start, and every dash charge back
 // needs a Collider set to Is Trigger.
 // the player's own movement ignores triggers, so it can walk straight through
 public class HealthPickup : MonoBehaviour
@@ -16,7 +16,6 @@ public class HealthPickup : MonoBehaviour
     [SerializeField] private float respawnTime = 0f;
 
     [Header("Look")]
-    // degrees per second it spins
     [SerializeField] private float spinSpeed = 90f;
 
     [SerializeField] private float bobHeight = 0.25f;
@@ -50,6 +49,7 @@ public class HealthPickup : MonoBehaviour
             return;
 
         playerBurn.Heal();
+        playerBurn.GetComponent<CustomPlayerController>().RestoreDashCharges();
 
         // PlayClipAtPoint makes its own temporary sound, so it keeps playing after we hide ourselves
         if (pickupSound != null)

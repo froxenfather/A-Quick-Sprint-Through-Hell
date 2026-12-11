@@ -1,18 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// a row of rounded rectangles, one per dash charge
-//   blue  = no charge yet
-//   green = the charge that is filling up (the shape fills left to right)
-//   teal  = full, a dash can be done
-// the row is built from the player's max dash charges, so changing that number changes the bar
-// put it on an empty object under the Canvas.
-// the slots are made as its children
 public class DashMeterHUD : MonoBehaviour
 {
     [SerializeField] private CustomPlayerController player;
 
-    // a white rounded rectangle picture, tinted by the colors below
     [SerializeField] private Sprite slotSprite;
 
     [Header("Look")]

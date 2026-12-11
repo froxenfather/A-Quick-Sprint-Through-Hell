@@ -11,7 +11,6 @@ using UnityEngine.Video;
 [RequireComponent(typeof(RunStats))]
 public class PlayerDeath : MonoBehaviour
 {
-    // found at the start if left empty
     [SerializeField] private Conseraph conseraph;
 
     [Header("Going back")]
@@ -19,29 +18,21 @@ public class PlayerDeath : MonoBehaviour
     // it has to be in Build Settings (File > Build Profiles, or Build Settings)
     [SerializeField] private string lobbySceneName = "CustomPlay";
 
-    // played full screen, with sound, while the lobby loads, when Conseraph kills the player.
-    // leave empty to skip the video
     [SerializeField] private VideoClip gotYouVideo;
 
-    // the same, for dying to the void
     [SerializeField] private VideoClip voidVideo;
 
-    // seconds for the screen to fade from black to clear once the lobby has started
     [Min(0f)]
     [SerializeField] private float fadeInSeconds = 1f;
 
     [Header("Stats screen")]
-    // the font for the stats and for the Conseraph headers (the scary one)
     [SerializeField] private TMP_FontAsset statsFont;
 
-    // played as each stat lands.
-    // leave empty for no sound
     [SerializeField] private AudioClip thudSound;
 
     [Range(0f, 1f)]
     [SerializeField] private float thudVolume = 1f;
 
-    // the pause before each stat appears, so the screen builds up one thud at a time
     [Min(0.05f)]
     [SerializeField] private float lineDelaySeconds = 0.8f;
 
